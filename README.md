@@ -9,27 +9,37 @@
 
 ## 실행
 
+Node.js 22 이상이 필요합니다.
+
 ```bash
 npm install
-npm run dev            # 개발 서버
-npm test               # 단위 테스트 (파서·검증기)
-npm run build          # 내부용 빌드 (Studio 포함)
-npm run build:public   # 공개용 빌드 (VITE_ENABLE_STUDIO=false, /studio 제거)
-npm run sample         # 샘플 CSV로 published-curriculum.json 재생성
+npm run dev              # 개발 서버 (Studio 포함): http://localhost:5173/, /studio
+npm test                 # 단위 테스트
+npm run build            # 공개용 빌드 (Studio 제외 + 자동 검사)
+npm run build:internal   # 내부용 빌드 (Studio 포함)
+npm run check            # lint + 테스트 + 공개 빌드 (CI와 같음)
+npm run sample           # 샘플 CSV로 published-curriculum.json 재생성
 ```
 
 ## 구조
 
 ```text
 src/
-├── components/common/   GNULogo(폴백 SVG), Badge, CareerTag, AppHeader
-├── data/                published-curriculum.json, sample-english.csv
+├── components/common/   GNULogo, Badge, CareerTag, AppHeader
+├── components/studio/   업로더, 진단 대시보드, 출력 설정
+├── components/print/    A4 인쇄 문서 (표지·목차·안내·FAQ·간지·학과 Part 1·2)
+├── components/viewer/   학생용 Viewer (검색·로드맵·이수 시뮬레이터)
+├── content/guidebook.ts 안내·FAQ 문구 (인쇄물과 Viewer 공용)
+├── data/                published-curriculum.json (공개 사이트가 읽는 유일한 데이터)
 ├── pages/               ViewerPage, StudioPage
 ├── styles/              tokens.css (GNU 공식 색상), print.css (A4 인쇄)
 ├── types/curriculum.ts  데이터 모델
-└── utils/               excelParser.ts, validator.ts (+ 테스트)
+└── utils/               파서·검증기·로드맵 배치·검색 (+ 테스트)
 ```
 
-CI 에셋은 `public/assets/`에 `gnu-signature-vertical.png`, `gnu-emblem-a.png`, `gnu-emblem-b.png`로 넣으면 자동 적용됩니다.
+## 문서
 
-단계별 계획: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
+- [배포 가이드와 데이터 갱신 절차](docs/DEPLOYMENT.md)
+- [QA 체크리스트](docs/QA_CHECKLIST.md)
+- [CI 에셋](docs/CI_ASSETS.md)
+- [단계별 구현 계획](docs/IMPLEMENTATION_PLAN.md)

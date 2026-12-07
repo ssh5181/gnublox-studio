@@ -24,6 +24,25 @@ export function DeptRoadmapPrint({ dept, meta }: { dept: Department; meta: Print
   return (
     <section className="print-page p-dept" data-dept={dept.id}>
       <DeptHeader dept={dept} meta={meta} part="Part 2 · 이수체계도 로드맵" />
+      {/* 범례는 표 위에 둔다: 표 아래에 두면 모듈이 많을 때 범례만 다음 쪽으로 넘어간다 */}
+      <div className="p-legend p-legend--top" aria-label="범례">
+        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
+          <span key={k}>
+            <i className="p-bar" style={{ background: CATEGORY_HEX[k] }} />
+            {k}
+          </span>
+        ))}
+        <span><span className="p-tag p-tag--new">신설</span> 신설</span>
+        <span><span className="p-tag p-tag--core">핵심</span> 모듈 내 우선 이수</span>
+        <span><span className="p-shared">↔</span> 공통 편성</span>
+        <span className="p-legend__sep" />
+        {(['연구', '취업', '창업'] as const).map((k) => (
+          <span key={k}>
+            <i className="p-dot" style={{ background: CAREER_HEX[k] }} />
+            {k}
+          </span>
+        ))}
+      </div>
       <table className={`p-roadmap ${density}`} style={{ '--p-col': `${colMm}mm` } as CSSProperties}>
         <colgroup>
           <col style={{ width: `${HEADER_MM}mm` }} />
@@ -101,24 +120,6 @@ export function DeptRoadmapPrint({ dept, meta }: { dept: Department; meta: Print
           })}
         </tbody>
       </table>
-      <footer className="p-legend">
-        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
-          <span key={k}>
-            <i className="p-bar" style={{ background: CATEGORY_HEX[k] }} />
-            {k}
-          </span>
-        ))}
-        <span><span className="p-tag p-tag--new">신설</span> 신설</span>
-        <span><span className="p-tag p-tag--core">핵심</span> 모듈 내 우선 이수</span>
-        <span><span className="p-shared">↔</span> 공통 편성</span>
-        <span className="p-legend__sep" />
-        {(['연구', '취업', '창업'] as const).map((k) => (
-          <span key={k}>
-            <i className="p-dot" style={{ background: CAREER_HEX[k] }} />
-            {k}
-          </span>
-        ))}
-      </footer>
     </section>
   )
 }

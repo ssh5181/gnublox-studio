@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** 'false'이면 /studio 라우트를 비활성화 (기본: 활성) */
+  /** 'true'일 때만 /studio 라우트를 포함한다 (.env.development, .env.internal에서 켬. 기본: 제외) */
   readonly VITE_ENABLE_STUDIO?: string
 }
 

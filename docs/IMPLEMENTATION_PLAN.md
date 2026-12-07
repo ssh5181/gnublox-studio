@@ -11,7 +11,7 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 | **4. 인쇄 엔진 ② 이수체계도 로드맵** ✅ | 186mm 고정 그리드(32/126/28mm), 8→10→12학기 동적 확장, 과목 블록·흐름선·도착점 카드·범례, 7개 초과 시 분할 + 학기 헤더 반복 | `DeptRoadmapPrint` | 샘플·5~6학년 테스트 데이터로 A4 1쪽 출력 확인 |
 | **5. 합본 가이드북 페이지** ✅ | 표지, 목차(자동), GNUBLOX 이해(인라인 SVG 다이어그램), 이수체계도 안내·FAQ 5문항, 단과대 간지, 출력 범위(합본/선택 학과) | `CoverPage`, `TocPage`, `IntroPage`, `FaqPage`, `CollegeDivider` | 합본 PDF 페이지 순서·쪽 나눔이 PRD 구조와 일치 |
 | **6. Viewer 모드** ✅ | 단과대→학과 트리, 실시간 검색, 진로 필터 칩, 인터랙티브 로드맵(중복 과목 하이라이트·툴팁), 이수 시뮬레이터(진행 바·인증 충족 배지), 학과 PDF 저장 | `components/viewer/*` | 배포 JSON만으로 동작, 모바일 대응 |
-| 7. 배포·QA | Vercel/Cloudflare Pages 설정, 공개(`VITE_ENABLE_STUDIO=false`)·내부 빌드 분리, 인쇄 회귀 체크리스트, 실제 CI 에셋 적용 | `vercel.json`, `public/_redirects`, README | 공개 URL에서 `/studio` 접근 불가, PDF 품질 확인 |
+| **7. 배포·QA** ✅ | Vercel/Cloudflare Pages 설정, 공개(`VITE_ENABLE_STUDIO=false`)·내부 빌드 분리, 인쇄 회귀 체크리스트, 실제 CI 에셋 적용 | `vercel.json`, `public/_redirects`, README | 공개 URL에서 `/studio` 접근 불가, PDF 품질 확인 |
 
 ## 1단계에서 정한 사항
 - **입력 양식**: 표준 양식은 1행이 병합 제목, 2행이 헤더다. 파서는 상단 15행에서 `모듈코드`·`교과목명`이 있는 행을 헤더로 자동 탐색한다. 시트는 이름에 `모듈편성표`가 들어간 시트를 우선 고른다(실제 양식 시트명: `1. 모듈편성표_입력`).
@@ -22,8 +22,7 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - **Studio 비활성화**: `VITE_ENABLE_STUDIO=false` 빌드 시 `/studio` 라우트와 Studio 청크(SheetJS 포함)가 번들에서 빠진다.
 
 ## 남은 확인 사항
-- CI 에셋(`gnu-signature-vertical`, `gnu-emblem-a/b`) 원본 파일 제공 필요. 없으면 SVG 텍스트 폴백으로 표시된다.
-- SheetJS: npm 레지스트리 최신은 0.18.5이며 알려진 취약점(프로토타입 오염·ReDoS)이 있다. 공식 CDN 배포판 0.20.3으로 교체 권장:
+- SheetJS: npm 레지스트리 최신은 0.18.5이며 알려진 취약점(프로토타입 오염·ReDoS)이 있다. Studio에서만 쓰이고 공개 빌드에는 들어가지 않지만, 공식 CDN 배포판 0.20.3으로 교체를 권장한다:
   `npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
 
 ## 2단계에서 정한 사항
@@ -60,3 +59,11 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - 이수 시뮬레이터: 과목을 체크하면 모듈별 진행 바가 채워지고 최소 인증 학점을 채우면 `GNUBLOX 인증 충족` 배지가 붙는다. 공통 편성 과목은 각 모듈에 모두 반영한다(참고용 안내 문구 표시). 선택은 학과별로 브라우저 `localStorage`에만 저장한다.
 - `현재 학과 PDF 저장`은 `PrintDocument`의 선택 학과 범위(Part 1·2)를 인쇄하며, 파일 이름이 학과명이 되도록 인쇄 중 문서 제목을 바꾼다.
 - 모바일에서는 학과 목록을 접이식으로 두고, 로드맵은 가로 스크롤(모듈 열 고정)로 본다.
+
+## 7단계에서 정한 사항
+- 기본 빌드(`npm run build`)는 **공개용**이다. Studio는 `VITE_ENABLE_STUDIO=true`(개발 서버, `build:internal`)일 때만 포함된다. 공개 빌드 뒤에는 Studio 코드가 섞이지 않았는지 자동 검사한다.
+- 배포 설정: `vercel.json`(Vercel), `public/_redirects`·`public/_headers`(Cloudflare Pages). CSP로 외부 요청을 막고, 해시 번들은 `/static/`에 두어 1년 캐시한다.
+- 글꼴 Pretendard를 npm 패키지로 자체 호스팅한다 (외부 CDN 없음, PDF에 글꼴 포함).
+- 인쇄 범례는 표 위로 옮겼다. 모듈이 많은 학과에서 범례만 다음 쪽에 남던 문제를 막는다.
+- GitHub Actions(`.github/workflows/ci.yml`)가 PR마다 lint·테스트·공개/내부 빌드를 돌린다.
+- 배포·데이터 갱신 절차는 `docs/DEPLOYMENT.md`, 점검 항목은 `docs/QA_CHECKLIST.md`.

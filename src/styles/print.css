@@ -359,7 +359,7 @@
   font-weight: 700;
 }
 
-/* 하단 범례 */
+/* 범례 (로드맵은 표 위에 둔다) */
 .p-legend {
   display: flex;
   flex-wrap: wrap;
@@ -367,6 +367,10 @@
   margin-top: 3mm;
   font-size: 7pt;
   break-inside: avoid;
+}
+
+.p-legend--top {
+  margin: 0 0 2.5mm;
 }
 
 .p-legend > span {
