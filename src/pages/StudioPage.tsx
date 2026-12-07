@@ -117,7 +117,7 @@ export default function StudioPage() {
                   <DeptPreview departments={shownDepts} issues={result.issues} showDiagnostics={settings.showDiagnostics} />
                 ) : (
                   <div className="overflow-x-auto rounded-xl bg-slate-200 py-6 dark:bg-slate-800">
-                    <PrintDocument meta={printMeta} departments={shownDepts} preview />
+                    <PrintDocument meta={printMeta} colleges={colleges} departments={shownDepts} scope={settings.scope} preview />
                   </div>
                 )}
               </>
@@ -139,7 +139,7 @@ export default function StudioPage() {
           />
         </div>
       </main>
-      {result && <PrintDocument meta={printMeta} departments={shownDepts} />}
+      {result && <PrintDocument meta={printMeta} colleges={colleges} departments={shownDepts} scope={settings.scope} />}
     </>
   )
 }

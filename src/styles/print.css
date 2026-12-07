@@ -15,6 +15,11 @@
   }
 }
 
+/* 표지: 여백 없는 전면 페이지 (쪽 번호 없음) */
+@page cover {
+  margin: 0;
+}
+
 .print-document {
   display: none;
 }
@@ -75,6 +80,10 @@
     padding: 12mm 12mm 14mm;
     background: #fff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.15), 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+
+  .print-preview .print-page.p-cover {
+    padding: 0;
   }
 }
 
@@ -602,4 +611,457 @@
   width: 0.2mm;
   height: 3mm;
   background: var(--p-silver);
+}
+
+/* ------------------------------------------------------------------ */
+/* 표지                                                                 */
+/* ------------------------------------------------------------------ */
+.p-cover {
+  page: cover;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #fff;
+}
+
+.p-cover__band {
+  position: relative;
+  height: 150mm;
+  overflow: hidden;
+  background: var(--p-blue);
+  color: #fff;
+}
+
+.p-cover__blocks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.p-cover__watermark {
+  position: absolute;
+  right: -26mm;
+  bottom: -30mm;
+  width: 110mm;
+  height: 110mm;
+  opacity: 0.12;
+}
+
+.p-cover__titles {
+  position: absolute;
+  left: 20mm;
+  bottom: 22mm;
+  right: 70mm;
+}
+
+.p-cover__year {
+  display: inline-block;
+  padding: 1.2mm 3.5mm;
+  border: 0.4mm solid #fff;
+  border-radius: 99px;
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.p-cover__title {
+  margin: 5mm 0 0;
+  font-size: 32pt;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+}
+
+.p-cover__en {
+  margin-top: 4mm;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.p-cover__en-sub {
+  margin-top: 1mm;
+  font-size: 9pt;
+  opacity: 0.85;
+}
+
+.p-cover__body {
+  flex: 1;
+  padding: 18mm 20mm 0;
+}
+
+.p-cover__tagline {
+  margin: 0;
+  font-size: 15pt;
+  line-height: 1.5;
+}
+
+.p-cover__tagline b {
+  color: var(--p-blue);
+}
+
+.p-cover__tracks {
+  display: flex;
+  gap: 4mm;
+  margin: 10mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-cover__tracks li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5mm;
+  width: 36mm;
+  padding: 3mm 4mm;
+  border-top: 1.4mm solid;
+  background: #f8fafc;
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+}
+
+.p-cover__tracks b {
+  font-size: 13pt;
+  letter-spacing: 0;
+}
+
+.p-cover__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 20mm 18mm;
+}
+
+.p-cover__signature {
+  width: 52mm;
+  height: auto;
+}
+
+.p-cover__publisher {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ */
+/* 안내 섹션 공통 (목차·이해·FAQ)                                         */
+/* ------------------------------------------------------------------ */
+.p-section__head {
+  margin-bottom: 6mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.8mm solid var(--p-blue);
+}
+
+.p-section__head span {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--p-blue);
+}
+
+.p-section__head h2 {
+  margin: 1mm 0 0;
+  font-size: 18pt;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.p-subhead {
+  margin: 7mm 0 3mm;
+  padding-left: 2mm;
+  border-left: 1.2mm solid var(--p-blue);
+  font-size: 11pt;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* 목차 */
+.p-toc__fixed {
+  margin: 0 0 6mm;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+
+.p-toc__fixed li {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding: 2.2mm 0;
+  border-bottom: 0.25mm solid var(--p-silver);
+  font-size: 10pt;
+  font-weight: 700;
+  counter-increment: toc;
+}
+
+.p-toc__fixed li::before {
+  content: counter(toc, decimal-leading-zero);
+  color: var(--p-blue);
+  font-weight: 800;
+}
+
+.p-toc__fixed em {
+  margin-left: auto;
+  font-size: 8pt;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.p-toc {
+  columns: 2;
+  column-gap: 8mm;
+}
+
+.p-toc__college {
+  margin-bottom: 5mm;
+  break-inside: avoid;
+}
+
+.p-toc__college h3 {
+  margin: 0 0 1.5mm;
+  font-size: 10pt;
+  font-weight: 800;
+  color: var(--p-blue);
+}
+
+.p-toc__college table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+
+.p-toc__college th {
+  padding: 0.8mm 1mm;
+  border-bottom: 0.3mm solid var(--p-grey);
+  font-size: 7pt;
+  font-weight: 700;
+  text-align: center;
+}
+
+.p-toc__college th:first-child,
+.p-toc__college td:first-child {
+  text-align: left;
+}
+
+.p-toc__college td {
+  padding: 1mm;
+  border-bottom: 0.15mm dotted var(--p-silver);
+  text-align: center;
+}
+
+/* GNUBLOX 이해 */
+.p-lead {
+  margin: 0;
+  font-size: 10.5pt;
+  line-height: 1.65;
+}
+
+.p-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm;
+  margin-top: 5mm;
+}
+
+.p-point {
+  padding: 3mm;
+  border-radius: 1mm;
+  background: var(--p-tint);
+}
+
+.p-point__no {
+  display: block;
+  color: var(--p-blue);
+  font-size: 12pt;
+  font-weight: 800;
+}
+
+.p-point b {
+  font-size: 9.5pt;
+}
+
+.p-point p,
+.p-track p,
+.p-flex p {
+  margin: 1mm 0 0;
+  font-size: 8pt;
+  line-height: 1.5;
+}
+
+.p-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.p-tracks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm;
+}
+
+.p-track {
+  padding: 3mm;
+  border: 0.25mm solid var(--p-silver);
+  border-top: 1.4mm solid;
+}
+
+.p-track b {
+  font-size: 10pt;
+}
+
+.p-track span {
+  display: block;
+  margin-top: 1.5mm;
+  font-size: 7pt;
+  opacity: 0.8;
+}
+
+.p-flex {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3mm;
+}
+
+.p-flex > div {
+  padding: 3mm;
+  border-radius: 1mm;
+  background: #f8fafc;
+  box-shadow: inset 0 0 0 0.25mm var(--p-silver);
+}
+
+.p-flex b {
+  color: var(--p-blue);
+  font-size: 9pt;
+}
+
+/* 보는 법 · FAQ */
+.p-guide {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3mm;
+}
+
+.p-guide__item {
+  padding: 3mm;
+  border-radius: 1mm;
+  background: var(--p-tint);
+}
+
+.p-guide__item h4 {
+  margin: 0 0 1.5mm;
+  font-size: 9pt;
+  font-weight: 800;
+}
+
+.p-guide__item p {
+  display: flex;
+  align-items: center;
+  gap: 1.2mm;
+  margin: 1.2mm 0 0;
+  font-size: 7.6pt;
+}
+
+.p-guide__item .p-dot {
+  margin-top: 0;
+}
+
+.p-guide__item .p-tag,
+.p-guide__item .p-shared {
+  margin-left: 0;
+}
+
+.p-faq {
+  margin: 0;
+}
+
+.p-faq > div {
+  padding: 3mm 0;
+  border-bottom: 0.25mm solid var(--p-silver);
+}
+
+.p-faq dt {
+  display: flex;
+  gap: 2mm;
+  font-size: 10pt;
+  font-weight: 800;
+}
+
+.p-faq dt span {
+  color: var(--p-blue);
+}
+
+.p-faq dd {
+  margin: 1.5mm 0 0 7.5mm;
+  font-size: 8.6pt;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------------ */
+/* 단과대 간지                                                           */
+/* ------------------------------------------------------------------ */
+.p-divider {
+  position: relative;
+  min-height: 271mm;
+  overflow: hidden;
+}
+
+.p-divider__watermark {
+  position: absolute;
+  right: -20mm;
+  bottom: -10mm;
+  width: 150mm;
+  height: 150mm;
+  opacity: 0.07;
+}
+
+.p-divider__bar {
+  width: 24mm;
+  height: 3mm;
+  margin-top: 70mm;
+  background: var(--p-blue);
+}
+
+.p-divider__no {
+  margin-top: 6mm;
+  color: var(--p-blue);
+  font-size: 22pt;
+  font-weight: 800;
+}
+
+.p-divider__name {
+  margin: 1mm 0 0;
+  font-size: 34pt;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.p-divider__sub {
+  margin-top: 2mm;
+  font-size: 10pt;
+  opacity: 0.8;
+}
+
+.p-divider__depts {
+  position: relative;
+  max-width: 120mm;
+  margin: 14mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-divider__depts li {
+  display: flex;
+  justify-content: space-between;
+  padding: 2.4mm 0;
+  border-bottom: 0.25mm solid var(--p-silver);
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.p-divider__depts em {
+  color: var(--p-blue);
+  font-size: 9pt;
+  font-style: normal;
 }
