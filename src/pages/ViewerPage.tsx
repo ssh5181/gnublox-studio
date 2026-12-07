@@ -5,16 +5,16 @@ import { AboutView } from '../components/viewer/AboutView'
 import { DeptView } from '../components/viewer/DeptView'
 import { ViewerHome } from '../components/viewer/ViewerHome'
 import { ViewerNav } from '../components/viewer/ViewerNav'
-import { publishedCurriculum } from '../data'
+import { useCurriculum } from '../data/curriculumContext'
+import type { CurriculumData } from '../types/curriculum'
 import { usePersistentState } from '../hooks/usePersistentState'
 import { findDepartment } from '../utils/viewer'
 
-const data = publishedCurriculum
-const printMeta = {
+const printMetaOf = (data: CurriculumData) => ({
   academicYear: data.meta.academicYear,
   title: data.meta.title,
   publisher: data.meta.publisher,
-}
+})
 
 function DeptRoute({
   selections,
@@ -23,9 +23,11 @@ function DeptRoute({
   selections: Record<string, string[]>
   setSelections: (f: (s: Record<string, string[]>) => Record<string, string[]>) => void
 }) {
+  const { data, ready } = useCurriculum()
   const { deptId = '' } = useParams()
   const dept = findDepartment(data.colleges, deptId)
-  if (!dept) return <Navigate to="/" replace />
+  // 서버의 최신 공개본에만 있는 학과일 수 있으니, 받아 오기 전에는 기다린다
+  if (!dept) return ready ? <Navigate to="/" replace /> : <p className="p-6 text-sm text-ui-ink-muted">불러오는 중…</p>
 
   const print = () => {
     const prev = document.title
@@ -51,18 +53,20 @@ function DeptRoute({
 
 /** 인쇄 전용: 현재 학과 Part 1·2만 출력 (화면에서는 숨김) */
 function DeptPrint() {
+  const { data } = useCurriculum()
   const { deptId = '' } = useParams()
   const dept = findDepartment(data.colleges, deptId)
-  return dept ? <PrintDocument meta={printMeta} colleges={data.colleges} departments={[dept]} scope="selected" /> : null
+  return dept ? <PrintDocument meta={printMetaOf(data)} colleges={data.colleges} departments={[dept]} scope="selected" /> : null
 }
 
 /**
- * 학생용 Viewer (/). 배포 JSON(src/data/published-curriculum.json)만 읽는다.
+ * 학생용 Viewer (/). 공개 데이터(서버 공개본, 없으면 내장 JSON)를 읽는다.
  * - /            처음 화면 (단과대별 학과 카드)
  * - /about       GNUBLOX 소개·FAQ
  * - /dept/:id    학과 상세 (진로 필터, 인터랙티브 로드맵, 이수 시뮬레이터, PDF 저장)
  */
 export default function ViewerPage() {
+  const { data } = useCurriculum()
   const location = useLocation()
   const activeDeptId = location.pathname.startsWith('/dept/')
     ? decodeURIComponent(location.pathname.slice(6))

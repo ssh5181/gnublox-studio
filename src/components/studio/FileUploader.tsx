@@ -74,7 +74,7 @@ export function FileUploader({ onFile, onSample, loading, sourceLabel, sourceDet
         )}
       </div>
       <p className="mt-2 text-xs text-ui-ink-muted">
-        🔒 파일은 이 브라우저 메모리 안에서만 읽고 처리하며, 어떤 서버로도 전송되지 않습니다.
+        🔒 올린 파일은 이 브라우저 안에서만 읽습니다. 검토 요청(초안 저장)을 누를 때만 정리된 교육과정 데이터가 서버에 저장되고, 원본 파일은 전송되지 않습니다.
       </p>
     </section>
   )

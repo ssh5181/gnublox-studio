@@ -7,15 +7,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "postbuild": "node scripts/verify-public-build.mjs",
-    "build:public": "npm run build",
-    "build:internal": "tsc -b && vite build --mode internal",
     "test": "vitest run",
     "sample": "tsx scripts/generate-sample.ts",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm run lint && npm test && npm run build",
+    "editor:code": "tsx scripts/editor-code.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "pretendard": "^1.3.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
