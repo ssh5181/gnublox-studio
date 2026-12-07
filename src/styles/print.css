@@ -1,11 +1,18 @@
 /*
- * A4 세로 단일 판형 인쇄 스타일 (기반).
- * 페이지별 레이아웃(표지·목차·학과 Part1/2 등)은 3~5단계에서 추가한다.
- * 유효 영역: 186mm × 271mm
+ * A4 세로 단일 판형 인쇄 스타일.
+ * 유효 영역: 186mm × 271mm (여백 12 / 12 / 14 / 12mm)
+ * 인쇄물은 테마와 무관하게 항상 라이트이며, 색은 BS13 고정값을 쓴다.
  */
 @page {
   size: A4 portrait;
   margin: 12mm 12mm 14mm 12mm;
+
+  @bottom-center {
+    content: counter(page);
+    font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    font-size: 7.5pt;
+    color: #43525a;
+  }
 }
 
 .print-document {
@@ -16,8 +23,7 @@
   html,
   body {
     background: #fff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    color: #43525a !important;
   }
 
   * {
@@ -50,4 +56,320 @@
   .diagnostic-overlay {
     display: none !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 화면 미리보기: A4 종이처럼 보이게 (페이지 나눔은 실제 인쇄에서 확정) */
+/* ------------------------------------------------------------------ */
+@media screen {
+  .print-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8mm;
+  }
+
+  .print-preview .print-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm 12mm 14mm;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15), 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 인쇄 문서 공통 타이포·컴포넌트 (print-document · print-preview 공용) */
+/* ------------------------------------------------------------------ */
+:is(.print-document, .print-preview) {
+  --p-blue: #009edb;
+  --p-grey: #43525a;
+  --p-silver: #bcbec0;
+  --p-gold: #b3a177;
+  --p-tint: #ebf7fc;
+  color: var(--p-grey);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 8.5pt;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+
+:is(.print-document, .print-preview) .print-page {
+  color: var(--p-grey);
+}
+
+/* 학과 헤더 */
+.p-dept-header {
+  margin-bottom: 4mm;
+}
+
+.p-dept-header__top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.8mm solid var(--p-blue);
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--p-blue);
+}
+
+.p-dept-header__main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4mm;
+  padding-top: 2.5mm;
+}
+
+.p-dept-header__college {
+  font-size: 8.5pt;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.p-dept-header__name {
+  margin: 0.5mm 0 0;
+  font-size: 17pt;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.p-dept-header__careers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1.5mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  padding: 0.6mm 2mm;
+  border: 0.25mm solid currentColor;
+  border-radius: 99px;
+  font-size: 7.5pt;
+  font-weight: 700;
+}
+
+.p-chip i {
+  width: 1.8mm;
+  height: 1.8mm;
+  border-radius: 50%;
+}
+
+.p-chip--total {
+  border-color: var(--p-grey);
+  background: var(--p-grey);
+  color: #fff;
+}
+
+/* 모듈 구성표 */
+.p-module-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.p-module-table > thead th {
+  padding: 1.6mm 2mm;
+  background: var(--p-grey);
+  color: #fff;
+  font-size: 8pt;
+  font-weight: 700;
+  text-align: left;
+}
+
+.p-module-table > tbody > tr {
+  break-inside: avoid;
+  border-bottom: 0.3mm solid var(--p-silver);
+}
+
+.p-module-table > tbody > tr > td {
+  padding: 2.2mm 2mm;
+  vertical-align: top;
+}
+
+.p-module-info {
+  border-left: 1.4mm solid var(--p-blue);
+  background: var(--p-tint);
+}
+
+.p-module-info__code {
+  font-size: 13pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.p-module-info__tags {
+  display: flex;
+  gap: 1mm;
+  margin-top: 1mm;
+}
+
+.p-module-info__name {
+  margin-top: 1.5mm;
+  font-size: 9pt;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.p-module-info__credits {
+  margin-top: 1.5mm;
+  font-size: 7.5pt;
+}
+
+.p-module-info__credits b {
+  font-size: 9pt;
+}
+
+.p-warn {
+  color: #dc2626;
+}
+
+.p-tag {
+  display: inline-block;
+  padding: 0.3mm 1.2mm;
+  border-radius: 0.6mm;
+  background: var(--p-grey);
+  color: #fff;
+  font-size: 6.5pt;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+
+.p-tag--required {
+  background: var(--p-blue);
+}
+
+.p-tag--outline {
+  background: #fff;
+  color: var(--p-grey);
+  box-shadow: inset 0 0 0 0.25mm var(--p-silver);
+}
+
+.p-tag--new {
+  margin-left: 1mm;
+  background: var(--p-gold);
+}
+
+.p-tag--core {
+  margin-left: 1mm;
+  background: #fff;
+  color: var(--p-blue);
+  box-shadow: inset 0 0 0 0.25mm var(--p-blue);
+}
+
+/* 구성 교과목 내부 표 */
+.p-courses table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+
+.p-courses th {
+  padding: 0 1mm 0.8mm;
+  border-bottom: 0.25mm solid var(--p-silver);
+  font-size: 6.8pt;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.p-courses th:first-child {
+  width: 60%;
+  text-align: left;
+}
+
+.p-courses td {
+  padding: 0.9mm 0.6mm;
+  text-align: center;
+  vertical-align: top;
+}
+
+.p-courses tr + tr td {
+  border-top: 0.15mm dotted var(--p-silver);
+}
+
+.p-course-name {
+  display: flex;
+  gap: 1.2mm;
+  text-align: left !important;
+  font-weight: 600;
+}
+
+.p-dot {
+  display: inline-block;
+  flex: none;
+  width: 2mm;
+  height: 2mm;
+  margin-top: 0.9mm;
+  border-radius: 50%;
+}
+
+.p-shared {
+  margin-left: 1mm;
+  color: var(--p-blue);
+  font-size: 6.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 설명·진출분야 */
+.p-desc p {
+  margin: 0;
+  font-size: 7.8pt;
+  line-height: 1.5;
+}
+
+.p-dest {
+  display: flex;
+  gap: 1.2mm;
+  align-items: flex-start;
+  margin-top: 2mm;
+  font-size: 7.5pt;
+  font-weight: 600;
+}
+
+.p-dest__label {
+  flex: none;
+  padding: 0.3mm 1.2mm;
+  border-radius: 0.6mm;
+  color: #fff;
+  font-size: 6.5pt;
+  font-weight: 700;
+}
+
+/* 하단 범례 */
+.p-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 4mm;
+  margin-top: 3mm;
+  font-size: 7pt;
+  break-inside: avoid;
+}
+
+.p-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+}
+
+.p-legend .p-dot {
+  margin-top: 0;
+}
+
+.p-legend .p-tag {
+  margin-left: 0;
 }
