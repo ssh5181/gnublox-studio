@@ -10,7 +10,7 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 | **3. 인쇄 엔진 ① 학과 Part 1** ✅ | `PrintDocument` 골격, 학과 헤더, 모듈 구성표(`break-inside: avoid`), 인쇄 버튼 | `components/print/PrintDocument`, `DeptModuleTable`, `print.css` 확장 | Chrome 인쇄 미리보기에서 모듈이 페이지 경계에서 잘리지 않음 |
 | **4. 인쇄 엔진 ② 이수체계도 로드맵** ✅ | 186mm 고정 그리드(32/126/28mm), 8→10→12학기 동적 확장, 과목 블록·흐름선·도착점 카드·범례, 7개 초과 시 분할 + 학기 헤더 반복 | `DeptRoadmapPrint` | 샘플·5~6학년 테스트 데이터로 A4 1쪽 출력 확인 |
 | **5. 합본 가이드북 페이지** ✅ | 표지, 목차(자동), GNUBLOX 이해(인라인 SVG 다이어그램), 이수체계도 안내·FAQ 5문항, 단과대 간지, 출력 범위(합본/선택 학과) | `CoverPage`, `TocPage`, `IntroPage`, `FaqPage`, `CollegeDivider` | 합본 PDF 페이지 순서·쪽 나눔이 PRD 구조와 일치 |
-| 6. Viewer 모드 | 단과대→학과 트리, 실시간 검색, 진로 필터 칩, 인터랙티브 로드맵(중복 과목 하이라이트·툴팁), 이수 시뮬레이터(진행 바·인증 충족 배지), 학과 PDF 저장 | `components/viewer/*` | 배포 JSON만으로 동작, 모바일 대응 |
+| **6. Viewer 모드** ✅ | 단과대→학과 트리, 실시간 검색, 진로 필터 칩, 인터랙티브 로드맵(중복 과목 하이라이트·툴팁), 이수 시뮬레이터(진행 바·인증 충족 배지), 학과 PDF 저장 | `components/viewer/*` | 배포 JSON만으로 동작, 모바일 대응 |
 | 7. 배포·QA | Vercel/Cloudflare Pages 설정, 공개(`VITE_ENABLE_STUDIO=false`)·내부 빌드 분리, 인쇄 회귀 체크리스트, 실제 CI 에셋 적용 | `vercel.json`, `public/_redirects`, README | 공개 URL에서 `/studio` 접근 불가, PDF 품질 확인 |
 
 ## 1단계에서 정한 사항
@@ -52,3 +52,11 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - 표지는 named page(`@page cover { margin: 0 }`)로 여백 없는 전면 페이지이며 쪽 번호가 없다.
 - 목차는 쪽 번호 대신 단과대 › 학과별 모듈 수·진로별 모듈 수를 요약한다 (Chrome 인쇄는 `target-counter`를 지원하지 않음).
 - 출력 범위: 전체 합본 = 표지 → 목차 → 이해 → 보는 법·FAQ → (단과대 간지 → 학과 Part 1·2)…, 선택 학과 = 학과 Part 1·2만.
+
+## 6단계에서 정한 사항
+- 주소: `/` 처음 화면, `/about` GNUBLOX 소개·FAQ, `/dept/:학과ID` 학과 상세. 데이터는 `src/data/published-curriculum.json`만 읽는다.
+- 검색은 학과명·모듈명/코드·교과목명·진출분야를 공백·대소문자 무시로 찾고, 왜 일치했는지 함께 보여 준다.
+- 로드맵 과목에 마우스를 올리면(모바일은 탭) 같은 과목이 모든 모듈에서 금색 테두리로 강조되고 툴팁(학수번호·이수구분·학점·개설·소속 모듈)이 뜬다. 클릭하면 고정되고, 바깥을 누르거나 Esc로 닫는다.
+- 이수 시뮬레이터: 과목을 체크하면 모듈별 진행 바가 채워지고 최소 인증 학점을 채우면 `GNUBLOX 인증 충족` 배지가 붙는다. 공통 편성 과목은 각 모듈에 모두 반영한다(참고용 안내 문구 표시). 선택은 학과별로 브라우저 `localStorage`에만 저장한다.
+- `현재 학과 PDF 저장`은 `PrintDocument`의 선택 학과 범위(Part 1·2)를 인쇄하며, 파일 이름이 학과명이 되도록 인쇄 중 문서 제목을 바꾼다.
+- 모바일에서는 학과 목록을 접이식으로 두고, 로드맵은 가로 스크롤(모듈 열 고정)로 본다.

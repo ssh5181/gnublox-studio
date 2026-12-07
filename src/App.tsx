@@ -13,7 +13,7 @@ export default function App() {
       <AppHeader />
       <Suspense fallback={<div className="p-8 text-sm">불러오는 중…</div>}>
         <Routes>
-          <Route path="/" element={<ViewerPage />} />
+          <Route path="/*" element={<ViewerPage />} />
           {StudioPage && <Route path="/studio/*" element={<StudioPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
