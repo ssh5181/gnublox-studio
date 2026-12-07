@@ -21,6 +21,17 @@ export function DeptModuleTable({ dept, meta }: { dept: Department; meta: PrintM
   return (
     <section className="print-page p-dept" data-dept={dept.id}>
       <DeptHeader dept={dept} meta={meta} part="Part 1 · 모듈 구성 및 설명" />
+      <div className="p-legend p-legend--top" aria-label="범례">
+        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
+          <span key={k}>
+            <i className="p-dot" style={{ background: CATEGORY_HEX[k] }} />
+            {k}
+          </span>
+        ))}
+        <span><span className="p-tag p-tag--new">신설</span> 신설 교과목</span>
+        <span><span className="p-tag p-tag--core">핵심</span> 모듈 내 우선 이수</span>
+        <span><span className="p-shared">↔ 코드</span> 다른 모듈과 공통 편성</span>
+      </div>
       <table className="p-module-table">
         <colgroup>
           <col style={{ width: '44mm' }} />
@@ -100,17 +111,6 @@ export function DeptModuleTable({ dept, meta }: { dept: Department; meta: PrintM
           })}
         </tbody>
       </table>
-      <footer className="p-legend">
-        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
-          <span key={k}>
-            <i className="p-dot" style={{ background: CATEGORY_HEX[k] }} />
-            {k}
-          </span>
-        ))}
-        <span><span className="p-tag p-tag--new">신설</span> 신설 교과목</span>
-        <span><span className="p-tag p-tag--core">핵심</span> 모듈 내 우선 이수</span>
-        <span><span className="p-shared">↔ 코드</span> 다른 모듈과 공통 편성</span>
-      </footer>
     </section>
   )
 }

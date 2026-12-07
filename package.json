@@ -6,13 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:public": "VITE_ENABLE_STUDIO=false npm run build",
+    "postbuild": "node scripts/verify-public-build.mjs",
+    "build:public": "npm run build",
+    "build:internal": "tsc -b && vite build --mode internal",
     "test": "vitest run",
     "sample": "tsx scripts/generate-sample.ts",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
+    "pretendard": "^1.3.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -30,5 +34,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
