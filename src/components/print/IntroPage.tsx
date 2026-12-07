@@ -66,7 +66,7 @@ export function IntroPage({ meta }: { meta: PrintMeta }) {
       <h3 className="p-subhead">모듈 조립에서 역량 인증까지</h3>
       <AssemblyDiagram />
 
-      <h3 className="p-subhead">진로별 3트랙</h3>
+      <h3 className="p-subhead">진로 맞춤형 모듈 구성</h3>
       <div className="p-tracks">
         {CAREER_TRACKS.map((t) => (
           <div key={t.career} className="p-track" style={{ borderTopColor: CAREER_HEX[t.career] }}>
