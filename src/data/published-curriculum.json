@@ -37,8 +37,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 2
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11027491",
@@ -54,8 +53,7 @@
                   "isCoreInModule": false,
                   "sharedModuleCodes": [
                     "취업C"
-                  ],
-                  "rowNumber": 3
+                  ]
                 },
                 {
                   "key": "name:AI활용직업별영어통번역연습",
@@ -71,8 +69,7 @@
                   "isCoreInModule": false,
                   "sharedModuleCodes": [
                     "취업C"
-                  ],
-                  "rowNumber": 4
+                  ]
                 }
               ]
             },
@@ -98,8 +95,7 @@
                   ],
                   "isNew": true,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 5
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "name:AI활용영어말소리분석",
@@ -113,8 +109,7 @@
                   ],
                   "isNew": true,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 6
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11025724",
@@ -128,8 +123,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 7
+                  "sharedModuleCodes": []
                 }
               ]
             },
@@ -155,8 +149,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 8
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11027491",
@@ -172,8 +165,7 @@
                   "isCoreInModule": false,
                   "sharedModuleCodes": [
                     "취업A"
-                  ],
-                  "rowNumber": 9
+                  ]
                 },
                 {
                   "key": "name:AI활용직업별영어통번역연습",
@@ -189,8 +181,7 @@
                   "isCoreInModule": false,
                   "sharedModuleCodes": [
                     "취업A"
-                  ],
-                  "rowNumber": 10
+                  ]
                 },
                 {
                   "key": "code:11027490",
@@ -204,8 +195,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 11
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11027492",
@@ -219,8 +209,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 12
+                  "sharedModuleCodes": []
                 }
               ]
             },
@@ -246,8 +235,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 13
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11021509",
@@ -261,8 +249,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 14
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "code:11026822",
@@ -276,8 +263,7 @@
                   ],
                   "isNew": false,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 15
+                  "sharedModuleCodes": []
                 },
                 {
                   "key": "name:AI시대영어문해력PBL",
@@ -291,8 +277,7 @@
                   ],
                   "isNew": true,
                   "isCoreInModule": false,
-                  "sharedModuleCodes": [],
-                  "rowNumber": 16
+                  "sharedModuleCodes": []
                 }
               ]
             }

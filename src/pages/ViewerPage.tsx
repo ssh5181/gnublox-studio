@@ -8,7 +8,7 @@ import { publishedCurriculum } from '../data'
 export default function ViewerPage() {
   const { meta, colleges } = publishedCurriculum
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-7xl px-4 py-8">
       <p className="text-sm font-semibold text-gnu-blue">{meta.academicYear}</p>
       <h1 className="mt-1 text-2xl font-extrabold">{meta.title}</h1>
       <p className="mt-1 text-sm text-ui-ink-muted">{meta.publisher}</p>
