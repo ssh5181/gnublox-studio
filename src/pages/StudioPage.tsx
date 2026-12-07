@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { PrintDocument } from '../components/print/PrintDocument'
 import { DeptPreview } from '../components/studio/DeptPreview'
 import { FileUploader } from '../components/studio/FileUploader'
 import { PrintSettings } from '../components/studio/PrintSettings'
@@ -19,13 +20,13 @@ interface Source {
   parsed: ParseResult
 }
 
-/** A4 인쇄 문서(PrintDocument)는 3~5단계에서 연결한다 */
-const PRINT_READY = false
+type PreviewMode = 'cards' | 'a4'
 
 export default function StudioPage() {
   const [source, setSource] = useState<Source | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [previewMode, setPreviewMode] = useState<PreviewMode>('cards')
   const [settings, setSettings] = usePersistentState<StudioSettings>('gnublox.studio.settings', DEFAULT_SETTINGS)
   const patch = (p: Partial<StudioSettings>) => setSettings((s) => ({ ...s, ...p }))
 
@@ -81,42 +82,64 @@ export default function StudioPage() {
     downloadJson(toPublishedCurriculum(result.data, settings))
   }
 
+  const printMeta = { academicYear: settings.academicYear, title: settings.title, publisher: settings.publisher }
+  const tab = (active: boolean) =>
+    `rounded px-3 py-1 text-sm font-semibold ${active ? 'bg-gnu-blue text-white' : 'border border-ui-line hover:bg-ui-hover'}`
+
   return (
-    <main className="no-print mx-auto max-w-7xl px-4 py-8">
-      <div className="flex flex-wrap items-end gap-2">
-        <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
-        <p className="pb-1 text-sm text-ui-ink-muted">편성표 업로드 → 진단 → 미리보기 → A4 PDF · 배포 JSON</p>
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-6">
-          <FileUploader onFile={onFile} onSample={onSample} loading={loading} sourceLabel={source?.label} sourceDetail={source?.detail} />
-          {error && <p className="rounded border border-red-500/50 bg-red-500/10 p-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
-
-          {result ? (
-            <>
-              <SummaryCards summary={result.summary} issues={result.issues} />
-              <ValidationPanel issues={result.issues} />
-              <SemesterStatsTable stats={shownStats} courseLimit={settings.bottleneckCourseCount} creditLimit={settings.bottleneckCredits} />
-              <DeptPreview departments={shownDepts} issues={result.issues} showDiagnostics={settings.showDiagnostics} />
-            </>
-          ) : (
-            <p className="rounded-xl border border-ui-line bg-ui-surface p-6 text-center text-sm text-ui-ink-muted">
-              편성표를 올리거나 샘플 데이터로 시작하면 진단 결과와 미리보기가 여기에 표시됩니다.
-            </p>
-          )}
+    <>
+      <main className="no-print mx-auto max-w-7xl px-4 py-8">
+        <div className="flex flex-wrap items-end gap-2">
+          <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
+          <p className="pb-1 text-sm text-ui-ink-muted">편성표 업로드 → 진단 → 미리보기 → A4 PDF · 배포 JSON</p>
         </div>
 
-        <PrintSettings
-          settings={settings}
-          onChange={patch}
-          colleges={colleges}
-          hasData={!!result}
-          onExportJson={onExportJson}
-          onPrint={() => window.print()}
-          printReady={PRINT_READY}
-        />
-      </div>
-    </main>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 space-y-6">
+            <FileUploader onFile={onFile} onSample={onSample} loading={loading} sourceLabel={source?.label} sourceDetail={source?.detail} />
+            {error && <p className="rounded border border-red-500/50 bg-red-500/10 p-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
+
+            {result ? (
+              <>
+                <SummaryCards summary={result.summary} issues={result.issues} />
+                <ValidationPanel issues={result.issues} />
+                <SemesterStatsTable stats={shownStats} courseLimit={settings.bottleneckCourseCount} creditLimit={settings.bottleneckCredits} />
+                <div className="flex items-center gap-2">
+                  <h2 className="mr-auto text-lg font-bold">미리보기</h2>
+                  <button type="button" className={tab(previewMode === 'cards')} onClick={() => setPreviewMode('cards')}>
+                    모듈 카드
+                  </button>
+                  <button type="button" className={tab(previewMode === 'a4')} onClick={() => setPreviewMode('a4')}>
+                    A4 인쇄 미리보기
+                  </button>
+                </div>
+                {previewMode === 'cards' ? (
+                  <DeptPreview departments={shownDepts} issues={result.issues} showDiagnostics={settings.showDiagnostics} />
+                ) : (
+                  <div className="overflow-x-auto rounded-xl bg-slate-200 py-6 dark:bg-slate-800">
+                    <PrintDocument meta={printMeta} departments={shownDepts} preview />
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="rounded-xl border border-ui-line bg-ui-surface p-6 text-center text-sm text-ui-ink-muted">
+                편성표를 올리거나 샘플 데이터로 시작하면 진단 결과와 미리보기가 여기에 표시됩니다.
+              </p>
+            )}
+          </div>
+
+          <PrintSettings
+            settings={settings}
+            onChange={patch}
+            colleges={colleges}
+            hasData={!!result}
+            onExportJson={onExportJson}
+            onPrint={() => window.print()}
+            printReady={shownDepts.length > 0}
+          />
+        </div>
+      </main>
+      {result && <PrintDocument meta={printMeta} departments={shownDepts} />}
+    </>
   )
 }

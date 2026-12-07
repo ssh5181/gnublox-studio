@@ -98,10 +98,10 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
           type="button"
           onClick={onPrint}
           disabled={!hasData || !printReady}
-          title={printReady ? undefined : 'A4 인쇄 문서는 3~5단계에서 연결됩니다'}
+          title={printReady ? '브라우저 인쇄 창에서 "PDF로 저장"을 고르세요' : '출력할 학과를 선택하세요'}
           className="w-full rounded bg-gnu-blue px-3 py-2 font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          A4 PDF 인쇄 / 저장{!printReady && ' (준비 중)'}
+          A4 PDF 인쇄 / 저장
         </button>
         <button
           type="button"
@@ -111,6 +111,9 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
         >
           배포용 JSON 내보내기
         </button>
+        <p className="text-xs text-ui-ink-muted">
+          인쇄 창에서 대상을 "PDF로 저장", 용지 A4, 배율 100%, "배경 그래픽"을 켜세요. 현재 학과 모듈 구성표가 출력되며, 로드맵·표지·목차는 다음 단계에서 추가됩니다.
+        </p>
         <p className="text-xs text-ui-ink-muted">
           내보낸 published-curriculum.json을 src/data/에 교체해 배포하면 학생용 가이드북에 반영됩니다.
         </p>

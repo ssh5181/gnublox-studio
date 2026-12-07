@@ -17,7 +17,6 @@ const when = (c: Course) =>
 export function DeptPreview({ departments, issues, showDiagnostics }: Props) {
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-bold">미리보기</h2>
       {departments.length === 0 && <p className="text-sm text-ui-ink-muted">출력할 학과를 선택하세요.</p>}
       {departments.map((dept) => {
         const deptIssues = issues.filter((i) => i.department === dept.name && i.college === dept.college)
