@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EditorPanel } from '../components/editor/EditorPanel'
 import { PrintDocument } from '../components/print/PrintDocument'
 import { DeptPreview } from '../components/studio/DeptPreview'
 import { FileUploader } from '../components/studio/FileUploader'
@@ -90,8 +91,12 @@ export default function StudioPage() {
     <>
       <main className="no-print mx-auto max-w-7xl px-4 py-8">
         <div className="flex flex-wrap items-end gap-2">
-          <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
-          <p className="pb-1 text-sm text-ui-ink-muted">편성표 업로드 → 진단 → 미리보기 → A4 PDF · 배포 JSON</p>
+          <h1 className="text-2xl font-extrabold">GNUBLOX 입력</h1>
+          <p className="pb-1 text-sm text-ui-ink-muted">편성표 올리기 → 진단·미리보기 → 검토 요청 → 본부 승인·공개</p>
+        </div>
+
+        <div className="mt-6">
+          <EditorPanel result={result} sourceName={source?.label} settings={settings} />
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">

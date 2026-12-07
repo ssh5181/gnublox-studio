@@ -67,3 +67,9 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - 인쇄 범례는 표 위로 옮겼다. 모듈이 많은 학과에서 범례만 다음 쪽에 남던 문제를 막는다.
 - GitHub Actions(`.github/workflows/ci.yml`)가 PR마다 lint·테스트·공개/내부 빌드를 돌린다.
 - 배포·데이터 갱신 절차는 `docs/DEPLOYMENT.md`, 점검 항목은 `docs/QA_CHECKLIST.md`.
+
+## 입력자모드 (7단계 이후 추가, 12-07 결정)
+- 공개 빌드에서 Studio를 빼던 방식 대신, 공개 사이트 오른쪽 위 `입력자모드`로 같은 사이트에서 입력·검토·공개를 한다.
+- 저장은 서버(Vercel Functions + Vercel Blob)에 하고, 학과 코드는 담당 학과 초안만, 본부 코드는 승인·공개까지 할 수 있다 (사용자 결정: 서버 저장·본부 승인 반영).
+- 입력 화면은 별도 묶음으로 나눠 학생 화면 첫 로딩에는 포함하지 않는다.
+- 운영 안내는 `docs/EDITOR_MODE.md`.

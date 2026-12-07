@@ -20,7 +20,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # 공개용 빌드 + Studio 코드 미포함 검사 (postbuild)
+      # 빌드 + 첫 화면 묶음 검사 (postbuild)
       - run: npm run build
-      # 내부용 빌드도 깨지지 않는지 확인
-      - run: npm run build:internal

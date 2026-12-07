@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useEditor } from '../../editor/editorContext'
 import type { Department } from '../../types/curriculum'
 import { moduleProgress } from '../../utils/viewer'
 import { CareerFilter } from './CareerFilter'
@@ -18,6 +20,7 @@ export function DeptView({ dept, selectedKeys, onSelectedChange, onPrint }: Prop
   const [career, setCareer] = useState<CareerFilterValue>('전체')
   const [focus, setFocus] = useState<CourseFocus | null>(null)
   const selected = useMemo(() => new Set(selectedKeys), [selectedKeys])
+  const { canEdit } = useEditor()
 
   // 고정된 툴팁은 바깥을 누르거나 Esc를 누르면 닫는다
   useEffect(() => {
@@ -56,6 +59,14 @@ export function DeptView({ dept, selectedKeys, onSelectedChange, onPrint }: Prop
             GNUBLOX 모듈 {dept.modules.length}개 · 교과목 {allCourses.size}개
           </p>
         </div>
+        {canEdit(dept.id) && (
+          <Link
+            to={`/studio?dept=${encodeURIComponent(dept.id)}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-gnu-gold px-3.5 py-1.5 text-sm font-bold text-gnu-gold hover:bg-gnu-gold/10"
+          >
+            이 학과 수정하기
+          </Link>
+        )}
         <button
           type="button"
           onClick={onPrint}
