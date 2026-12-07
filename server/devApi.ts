@@ -12,6 +12,7 @@ const ROUTES: Record<string, Route> = {
   '/api/curriculum': 'curriculum',
   '/api/drafts': 'drafts',
   '/api/publish': 'publish',
+  '/api/codes': 'codes',
 }
 
 type Load = () => Promise<{ handle: typeof import('./handlers.js').handle; contextFromEnv: typeof import('./env.js').contextFromEnv }>

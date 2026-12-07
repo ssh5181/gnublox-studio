@@ -96,8 +96,10 @@ describe('입력자모드 API', () => {
   })
 
   it('설정 오류가 있으면 쓰기를 막는다', async () => {
-    const ctx = { ...makeCtx(), configError: '저장소 없음' }
-    const { body } = await login(ctx, 'ADMIN-1234')
+    const base = makeCtx()
+    const { body } = await login(base, 'ADMIN-1234')
+    const ctx = { ...base, configError: '저장소 없음' }
+    expect((await login(ctx, 'ADMIN-1234')).status).toBe(503)
     expect((await handle('drafts', req('PUT', '/api/drafts', { departments: [edited] }, body.token), ctx)).status).toBe(503)
   })
 })
@@ -108,5 +110,33 @@ describe('mergeDepartments', () => {
     expect(merged.colleges.map((c) => c.name)).toEqual(['인문대학', '공과대학'])
     expect(merged.colleges[0].departments).toHaveLength(1)
     expect(merged.colleges[0].departments[0].modules[0].name).toBe('수정된 모듈명')
+  })
+})
+
+describe('학과 입력코드 발급', () => {
+  it('본부가 발급한 코드로 학과가 로그인하고, 폐기하면 막힌다', async () => {
+    const ctx = makeCtx()
+    const admin = await login(ctx, 'ADMIN-1234')
+    const dept = await login(ctx, 'DEPT-5678')
+    expect((await handle('codes', req('POST', '/api/codes', { label: 'x', depts: [DEPT_ID] }, dept.body.token), ctx)).status).toBe(403)
+    const res = await handle('codes', req('POST', '/api/codes', { label: '영문 조교', depts: [DEPT_ID] }, admin.body.token), ctx)
+    const { code, entry } = (await res.json()) as { code: string; entry: { id: string } }
+    const list = (await (await handle('codes', req('GET', '/api/codes', undefined, admin.body.token), ctx)).json()) as { codes: object[] }
+    expect(JSON.stringify(list)).not.toContain(code)
+    expect(JSON.stringify(list)).not.toContain('codeHash')
+    const issued = await login(ctx, code)
+    expect(issued.status).toBe(200)
+    expect(issued.body.session).toMatchObject({ role: 'dept', label: '영문 조교' })
+    await handle('codes', req('DELETE', `/api/codes?id=${entry.id}`, undefined, admin.body.token), ctx)
+    expect((await login(ctx, code)).status).toBe(401)
+  })
+})
+
+describe('EDITOR_ADMIN_CODE', () => {
+  it('환경 변수의 본부 코드로 로그인한다', async () => {
+    const { contextFromEnv } = await import('./env.ts')
+    const ctx = contextFromEnv({ EDITOR_ADMIN_CODE: 'my-admin-code-1', EDITOR_SECRET: 'x'.repeat(32) })
+    const ok = await handle('login', req('POST', '/api/editor/login', { code: 'MY ADMIN CODE 1' }), { ...ctx, store: new MemoryStore() })
+    expect(ok.status).toBe(200)
   })
 })

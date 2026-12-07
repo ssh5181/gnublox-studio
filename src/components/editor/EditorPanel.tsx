@@ -9,6 +9,7 @@ import { downloadDepartmentsXlsx } from '../../utils/exportXlsx'
 import { toPublishedCurriculum } from '../../utils/exportJson'
 import { findDepartment } from '../../utils/viewer'
 import type { StudioSettings } from '../studio/studioTypes'
+import { CodeManager } from './CodeManager'
 
 interface Props {
   result: BuildResult | null
@@ -378,6 +379,8 @@ export function EditorPanel({ result, sourceName, settings }: Props) {
         )}
         {msg?.where === 'drafts' && <Notice tone={msg.tone}>{msg.text}</Notice>}
       </div>
+
+      {isAdmin && <CodeManager />}
     </section>
   )
 }

@@ -25,6 +25,12 @@ export function contextFromEnv(env: Record<string, string | undefined> = process
   } catch (e) {
     problems.push(e instanceof Error ? e.message : String(e))
   }
+  // 본부 입력코드: Vercel 환경 변수 EDITOR_ADMIN_CODE (서버에서만 읽고 해시로 비교)
+  if (env.EDITOR_ADMIN_CODE && env.EDITOR_ADMIN_CODE.trim().length >= 8) {
+    codes.push({ codeHash: hashCode(env.EDITOR_ADMIN_CODE), role: 'admin', label: env.EDITOR_ADMIN_LABEL || '교육혁신처' })
+  } else if (env.EDITOR_ADMIN_CODE) {
+    problems.push('EDITOR_ADMIN_CODE는 8자 이상이어야 합니다.')
+  }
   if (codes.length === 0 && isDev) {
     codes = [
       { codeHash: hashCode(DEV_CODES.admin), role: 'admin', label: '교육혁신처(개발)' },

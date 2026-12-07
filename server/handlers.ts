@@ -7,13 +7,16 @@
  *   PUT    /api/drafts         { departments, note, ... }   → 초안 저장 (담당 학과만)
  *   DELETE /api/drafts?dept=ID                               → 초안 삭제 (본부 또는 담당 학과)
  *   POST   /api/publish        { deptIds, meta? }           → 초안을 공개본에 반영 (본부만)
+ *   GET    /api/codes                                       → 학과 입력코드 목록 (본부만, 코드 원문 없음)
+ *   POST   /api/codes          { label, depts }             → 학과 입력코드 발급 (본부만, 원문은 이때 한 번만 돌려준다)
+ *   DELETE /api/codes?id=ID                                 → 학과 입력코드 폐기 (본부만)
  */
 import type { CurriculumData, Department } from '../src/types/curriculum.js'
-import { canEditDept, matchCode, SESSION_TTL_MS, signSession, verifyToken, type EditorCodeEntry, type EditorSession } from './auth.js'
+import { canEditDept, generateCode, hashCode, matchCode, SESSION_TTL_MS, signSession, verifyToken, type EditorCodeEntry, type EditorSession } from './auth.js'
 import { checkDepartmentShape, mergeDepartments, stripDiagnostics } from './curriculum.js'
 import type { Store } from './store.js'
 
-export type Route = 'login' | 'curriculum' | 'drafts' | 'publish'
+export type Route = 'login' | 'curriculum' | 'drafts' | 'publish' | 'codes'
 
 export interface Ctx {
   store: Store
@@ -37,6 +40,16 @@ export interface DraftRecord {
 }
 
 export const PUBLISHED_KEY = 'published/curriculum.json'
+export const CODES_KEY = 'codes/registry.json'
+
+/** 본부가 입력 화면에서 발급한 학과 입력코드 (해시만 저장) */
+export interface IssuedCode extends EditorCodeEntry {
+  id: string
+  createdAt: string
+  createdBy: string
+}
+
+const issuedCodes = async (ctx: Ctx) => (await ctx.store.getJson<IssuedCode[]>(CODES_KEY).catch(() => null)) ?? []
 const draftKey = (deptId: string) => `drafts/${deptId}.json`
 const MAX_BODY = 2 * 1024 * 1024
 
@@ -71,7 +84,9 @@ async function login(req: Request, ctx: Ctx) {
   if (f && f.count >= 10 && f.until > now) return fail(429, '입력코드를 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.')
   const body = await readBody<{ code?: string }>(req)
   if (body instanceof Response) return body
-  const entry = matchCode(ctx.codes, String(body.code ?? ''))
+  const all = [...ctx.codes, ...(await issuedCodes(ctx))]
+  if (all.length === 0) return fail(503, '입력코드가 아직 설정되지 않았습니다. 관리자에게 문의해 주세요.')
+  const entry = matchCode(all, String(body.code ?? ''))
   if (!entry) {
     const next = { count: (f && f.until > now ? f.count : 0) + 1, until: now + 10 * 60 * 1000 }
     failures.set(ip, next)
@@ -183,14 +198,55 @@ async function publish(req: Request, ctx: Ctx) {
   return json(200, { published: ids, meta: next.meta })
 }
 
+async function codes(req: Request, ctx: Ctx) {
+  const session = sessionOf(req, ctx)
+  if (!session) return fail(401, '입력자모드에 다시 들어와 주세요.')
+  if (session.role !== 'admin') return fail(403, '입력코드 관리는 본부 입력코드로만 할 수 있습니다.')
+  const list = await issuedCodes(ctx)
+  const view = (c: IssuedCode) => ({ id: c.id, label: c.label, depts: c.depts ?? [], createdAt: c.createdAt, createdBy: c.createdBy })
+
+  if (req.method === 'GET') return json(200, { codes: list.map(view) })
+  if (ctx.configError) return fail(503, ctx.configError)
+
+  if (req.method === 'POST') {
+    const body = await readBody<{ label?: string; depts?: string[] }>(req)
+    if (body instanceof Response) return body
+    const label = String(body.label ?? '').trim().slice(0, 50)
+    const depts = Array.isArray(body.depts) ? [...new Set(body.depts.map(String))].slice(0, 20) : []
+    if (!label || depts.length === 0) return fail(400, '이름과 담당 학과를 정해 주세요.')
+    if (list.length >= 500) return fail(400, '입력코드가 너무 많습니다. 쓰지 않는 코드를 먼저 폐기해 주세요.')
+    const code = generateCode()
+    const entry: IssuedCode = {
+      id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      codeHash: hashCode(code),
+      role: 'dept',
+      label,
+      depts,
+      createdAt: (ctx.now?.() ?? new Date()).toISOString(),
+      createdBy: session.label,
+    }
+    await ctx.store.putJson(CODES_KEY, [...list, entry])
+    return json(200, { code, entry: view(entry) })
+  }
+
+  if (req.method === 'DELETE') {
+    const id = new URL(req.url).searchParams.get('id') ?? ''
+    if (!list.some((c) => c.id === id)) return fail(404, '입력코드를 찾지 못했습니다.')
+    await ctx.store.putJson(CODES_KEY, list.filter((c) => c.id !== id))
+    return json(200, { deleted: id })
+  }
+  return fail(405, '지원하지 않는 요청입니다.')
+}
+
 export async function handle(route: Route, req: Request, ctx: Ctx): Promise<Response> {
   try {
     if (route === 'curriculum') return await curriculum(req, ctx)
     if (route === 'login') {
-      if (ctx.codes.length === 0) return fail(503, ctx.configError ?? '입력코드가 아직 설정되지 않았습니다.')
+      if (ctx.configError) return fail(503, ctx.configError)
       return await login(req, ctx)
     }
     if (route === 'drafts') return await drafts(req, ctx)
+    if (route === 'codes') return await codes(req, ctx)
     return await publish(req, ctx)
   } catch (e) {
     console.error(e)

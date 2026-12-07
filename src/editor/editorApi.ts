@@ -20,6 +20,14 @@ export interface DraftRecord {
   warnings?: number
 }
 
+export interface IssuedCodeView {
+  id: string
+  label: string
+  depts: string[]
+  createdAt: string
+  createdBy: string
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -59,6 +67,11 @@ export const editorApi = {
     call<{ saved: string[] }>('/api/drafts', { method: 'PUT', token, body: JSON.stringify(payload) }),
   deleteDraft: (token: string, deptId: string) =>
     call<{ deleted: string }>(`/api/drafts?dept=${encodeURIComponent(deptId)}`, { method: 'DELETE', token }),
+  codes: (token: string) => call<{ codes: IssuedCodeView[] }>('/api/codes', { token }),
+  issueCode: (token: string, label: string, depts: string[]) =>
+    call<{ code: string; entry: IssuedCodeView }>('/api/codes', { method: 'POST', token, body: JSON.stringify({ label, depts }) }),
+  revokeCode: (token: string, id: string) =>
+    call<{ deleted: string }>(`/api/codes?id=${encodeURIComponent(id)}`, { method: 'DELETE', token }),
   publish: (token: string, deptIds: string[], meta?: { academicYear: string; title: string; publisher: string }) =>
     call<{ published: string[] }>('/api/publish', { method: 'POST', token, body: JSON.stringify({ deptIds, meta }) }),
 }
