@@ -1,12 +1,18 @@
 import { useState } from 'react'
 
-type Variant = 'signature' | 'emblem-a' | 'emblem-b'
+type Variant = 'signature' | 'signature-ko' | 'signature-en' | 'emblem-a' | 'emblem-b' | 'emblem-c'
 
+/** 공식 CI PDF(BS07 시그니처, 원형 엠블럼)에서 추출한 벡터 원본. 인쇄 품질을 위해 SVG를 사용한다. */
 const SRC: Record<Variant, string> = {
-  signature: '/assets/gnu-signature-vertical.png',
-  'emblem-a': '/assets/gnu-emblem-a.png',
-  'emblem-b': '/assets/gnu-emblem-b.png',
+  signature: '/assets/gnu-signature-vertical.svg', // BS07 국영문 세로조합
+  'signature-ko': '/assets/gnu-signature-vertical-ko.svg',
+  'signature-en': '/assets/gnu-signature-vertical-en.svg',
+  'emblem-a': '/assets/gnu-emblem-a.svg', // 선형
+  'emblem-b': '/assets/gnu-emblem-b.svg', // 외곽 링 채움
+  'emblem-c': '/assets/gnu-emblem-c.svg', // 내부 원 채움
 }
+
+const isSignature = (v: Variant) => v.startsWith('signature')
 
 interface Props {
   variant?: Variant
@@ -25,7 +31,7 @@ export function GNULogo({ variant = 'signature', className = '', inverted = fals
   const sub = inverted ? '#ffffff' : 'var(--gnu-grey)'
 
   if (failed) {
-    if (variant === 'signature') {
+    if (isSignature(variant)) {
       return (
         <svg viewBox="0 0 120 64" className={className} role="img" aria-label="경상국립대학교">
           <circle cx="60" cy="16" r="13" fill="none" stroke={color} strokeWidth="2.5" />
@@ -49,7 +55,7 @@ export function GNULogo({ variant = 'signature', className = '', inverted = fals
   return (
     <img
       src={SRC[variant]}
-      alt={variant === 'signature' ? '경상국립대학교' : 'GNU 엠블럼'}
+      alt={isSignature(variant) ? '경상국립대학교' : 'GNU 엠블럼'}
       className={`object-contain ${className}`}
       onError={() => setFailed(true)}
     />
