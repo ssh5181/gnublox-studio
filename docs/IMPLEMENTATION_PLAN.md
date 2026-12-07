@@ -9,7 +9,7 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 | **2. Studio 모드** ✅ | 드래그앤드롭 업로더, 검증 대시보드(요약 카드·오류 리스트·학기별 통계표/차트), 출력 설정 사이드바(학년도·제목·발행처·출력 범위·진단 오버레이), JSON 내보내기 | `components/studio/*` | 업로드→진단→JSON 다운로드가 브라우저 안에서 완결 |
 | **3. 인쇄 엔진 ① 학과 Part 1** ✅ | `PrintDocument` 골격, 학과 헤더, 모듈 구성표(`break-inside: avoid`), 인쇄 버튼 | `components/print/PrintDocument`, `DeptModuleTable`, `print.css` 확장 | Chrome 인쇄 미리보기에서 모듈이 페이지 경계에서 잘리지 않음 |
 | **4. 인쇄 엔진 ② 이수체계도 로드맵** ✅ | 186mm 고정 그리드(32/126/28mm), 8→10→12학기 동적 확장, 과목 블록·흐름선·도착점 카드·범례, 7개 초과 시 분할 + 학기 헤더 반복 | `DeptRoadmapPrint` | 샘플·5~6학년 테스트 데이터로 A4 1쪽 출력 확인 |
-| 5. 합본 가이드북 페이지 | 표지, 목차(자동), GNUBLOX 이해(인라인 SVG 다이어그램), 이수체계도 안내·FAQ 5문항, 단과대 간지, 출력 범위(합본/선택 학과) | `CoverPage`, `TocPage`, `IntroPage`, `FaqPage`, `CollegeDivider` | 합본 PDF 페이지 순서·쪽 나눔이 PRD 구조와 일치 |
+| **5. 합본 가이드북 페이지** ✅ | 표지, 목차(자동), GNUBLOX 이해(인라인 SVG 다이어그램), 이수체계도 안내·FAQ 5문항, 단과대 간지, 출력 범위(합본/선택 학과) | `CoverPage`, `TocPage`, `IntroPage`, `FaqPage`, `CollegeDivider` | 합본 PDF 페이지 순서·쪽 나눔이 PRD 구조와 일치 |
 | 6. Viewer 모드 | 단과대→학과 트리, 실시간 검색, 진로 필터 칩, 인터랙티브 로드맵(중복 과목 하이라이트·툴팁), 이수 시뮬레이터(진행 바·인증 충족 배지), 학과 PDF 저장 | `components/viewer/*` | 배포 JSON만으로 동작, 모바일 대응 |
 | 7. 배포·QA | Vercel/Cloudflare Pages 설정, 공개(`VITE_ENABLE_STUDIO=false`)·내부 빌드 분리, 인쇄 회귀 체크리스트, 실제 CI 에셋 적용 | `vercel.json`, `public/_redirects`, README | 공개 URL에서 `/studio` 접근 불가, PDF 품질 확인 |
 
@@ -46,3 +46,9 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - 양학기(`1,2`) 과목은 첫 학기 칸에 놓고 `1·2학기`로 표시한다. `전학년` 과목은 진출분야 칸 아래 "전학년:"으로 모은다.
 - 흐름선은 모듈의 첫 과목 칸에서 시작해 진출분야 카드까지 이어지며, 뒤 학기 블록 왼쪽에 작은 화살표를 단다.
 - 과목명은 잘리지 않도록 최대 6줄까지 허용하고, 10·12학기 판형은 글자를 줄인다.
+
+## 5단계에서 정한 사항
+- 안내 문구(GNUBLOX 이해·3트랙·유연학사제도·FAQ 5문항)는 `src/content/guidebook.ts` 한 곳에서 관리한다. **FAQ 답변은 PRD 기반 초안**이며 인증·혜택 세부는 학사 규정 확정 후 교체가 필요하다.
+- 표지는 named page(`@page cover { margin: 0 }`)로 여백 없는 전면 페이지이며 쪽 번호가 없다.
+- 목차는 쪽 번호 대신 단과대 › 학과별 모듈 수·진로별 모듈 수를 요약한다 (Chrome 인쇄는 `target-counter`를 지원하지 않음).
+- 출력 범위: 전체 합본 = 표지 → 목차 → 이해 → 보는 법·FAQ → (단과대 간지 → 학과 Part 1·2)…, 선택 학과 = 학과 Part 1·2만.
