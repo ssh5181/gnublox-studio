@@ -18,15 +18,15 @@ export const INTRO = {
 }
 
 export const CAREER_TRACKS = [
-  { career: '연구' as const, title: '연구 트랙', body: '대학원 진학, 연구소·학계 진출을 위한 심화 이론과 연구 방법 중심 모듈' },
-  { career: '취업' as const, title: '취업 트랙', body: '산업 현장 직무에 바로 쓰이는 실무·현장 역량 중심 모듈' },
-  { career: '창업' as const, title: '창업 트랙', body: '아이디어 발굴부터 사업화까지 창업 역량 중심 모듈' },
+  { career: '연구' as const, title: '연구자 진로 맞춤형 모듈', body: '대학원 진학, 연구소·학계 진출을 위한 심화 이론과 연구 방법 중심 모듈' },
+  { career: '취업' as const, title: '취업 맞춤형 모듈', body: '산업 현장 직무에 바로 쓰이는 실무·현장 역량 중심 모듈' },
+  { career: '창업' as const, title: '창업 맞춤형 모듈', body: '아이디어 발굴부터 사업화까지 창업 역량 중심 모듈' },
 ]
 
 export const FLEX_PROGRAMS = [
   { name: '마이크로디그리', body: '모듈 이수 결과를 소단위 학위 과정과 연계해 활용할 수 있습니다.' },
   { name: '융합연계전공', body: '여러 학과의 모듈을 조합해 융합 전공 이수에 활용할 수 있습니다.' },
-  { name: '트랙제', body: '학과 안 진로 트랙과 모듈을 연결해 체계적으로 이수합니다.' },
+  { name: '트랙제', body: '학과가 운영하는 트랙과 모듈을 연결해 체계적으로 이수합니다.' },
   { name: '학생설계전공', body: '학생이 직접 고른 모듈로 자신만의 전공을 설계할 때 기반이 됩니다.' },
 ]
 

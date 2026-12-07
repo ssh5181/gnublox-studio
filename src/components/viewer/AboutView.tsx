@@ -30,7 +30,7 @@ export function AboutView() {
       </section>
 
       <section>
-        <h2 className="text-lg font-bold">진로 트랙</h2>
+        <h2 className="text-lg font-bold">진로 맞춤형 모듈 구성</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {CAREER_TRACKS.map((t) => (
             <div key={t.career} className="rounded-xl border border-ui-line bg-ui-surface p-4" style={{ borderTop: `4px solid ${CAREER_COLOR[t.career]}` }}>

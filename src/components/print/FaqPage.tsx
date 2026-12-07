@@ -20,7 +20,7 @@ export function FaqPage({ meta }: { meta: PrintMeta }) {
         <div className="p-guide__item">
           <h4>진로 색</h4>
           {(['연구', '취업', '창업'] as const).map((k) => (
-            <p key={k}><i className="p-dot" style={{ background: CAREER_HEX[k] }} /> {k} 트랙 (모듈코드 {k}A, {k}B …)</p>
+            <p key={k}><i className="p-dot" style={{ background: CAREER_HEX[k] }} /> {k} 맞춤형 모듈 (모듈코드 {k}A, {k}B)</p>
           ))}
         </div>
         <div className="p-guide__item">
