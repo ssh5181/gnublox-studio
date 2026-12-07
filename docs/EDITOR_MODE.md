@@ -34,7 +34,7 @@ npm run editor:code -- --role dept --label 영어영문학부 --dept 인문대�
 
 | 환경 변수 | 내용 |
 | --- | --- |
-| `EDITOR_SECRET` | 토큰 서명 키. 32자 이상 임의 문자열. 바꾸면 접속 중인 입력자 모두 다시 로그인 |
+| `EDITOR_SECRET` | (선택) 토큰 서명 키, 32자 이상. 없으면 Blob 토큰에서 만들어 쓴다. 바꾸면 접속 중인 입력자 모두 다시 로그인 |
 | `EDITOR_CODES` | 입력코드 해시 목록 (위 발급 참고) |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob 저장소를 프로젝트에 연결하면 자동으로 들어간다 |
 

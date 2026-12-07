@@ -1,6 +1,7 @@
 /** 환경 변수로 API 실행 환경을 만든다 (Vercel Functions·개발 서버 공용) */
 import fallbackJson from '../src/data/published-curriculum.json' with { type: 'json' }
 import type { CurriculumData } from '../src/types/curriculum.js'
+import { createHmac } from 'node:crypto'
 import { hashCode, parseCodes, type EditorCodeEntry } from './auth.js'
 import type { Ctx } from './handlers.js'
 import { BlobStore, FileStore, MemoryStore, type Store } from './store.js'
@@ -31,7 +32,11 @@ export function contextFromEnv(env: Record<string, string | undefined> = process
     ]
   }
 
+  // 서명 키: EDITOR_SECRET이 있으면 그것을, 없으면 서버 전용 비밀값인 Blob 토큰에서 파생한다
   let secret = env.EDITOR_SECRET ?? ''
+  if (secret.length < 32 && env.BLOB_READ_WRITE_TOKEN) {
+    secret = createHmac('sha256', env.BLOB_READ_WRITE_TOKEN).update('gnublox-editor-session-v1').digest('hex')
+  }
   if (secret.length < 32) {
     if (isDev) secret = 'dev-only-secret-dev-only-secret-0000'
     else problems.push('EDITOR_SECRET(32자 이상)이 설정되지 않았습니다.')
