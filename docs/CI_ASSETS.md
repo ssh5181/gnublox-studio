@@ -10,9 +10,18 @@
 | `gnu-signature-vertical.svg` / `.png` | 국영문 세로조합 (기본) | BS07 |
 | `gnu-signature-vertical-ko.svg` / `.png` | 국문 세로조합 | BS07 |
 | `gnu-signature-vertical-en.svg` / `.png` | 영문 세로조합 | BS07 |
-| `gnu-emblem-a.svg` / `.png` | 엠블럼 A타입 (선형) | 원형 GNU 엠블럼 |
-| `gnu-emblem-b.svg` / `.png` | 엠블럼 B타입 (외곽 링 채움) | 원형 GNU 엠블럼 |
-| `gnu-emblem-c.svg` / `.png` | 엠블럼 C타입 (내부 원 채움) | 원형 GNU 엠블럼 |
+| `gnu-emblem-{a,b,c}.svg` / `.png` | 엠블럼 A(선형)·B(외곽 링 채움)·C(내부 원 채움), GNU Blue 고정 | 원형 GNU 엠블럼 |
+| `gnu-emblem-{a,b,c}-white.svg` / `.png` | 같은 엠블럼, 흰색 고정 (GNU Blue·어두운 배경용) | 〃 |
+| `gnu-emblem-{a,b,c}-adaptive.svg` | 브라우저 테마 대응: 라이트 GNU Blue, 다크 흰색 (화면·파비콘용) | 〃 |
+
+### 엠블럼 배경 제거 (녹아웃)
+원본 엠블럼은 파란 면 위에 흰 면을 덧칠해 글자·월계수·방패 안쪽을 표현한다. 흰 면을 그냥 지우면 아래 파란 면이
+드러나므로, 그리는 순서를 그대로 살린 SVG `mask`로 흰 면 자리를 실제로 뚫었다
+(`scripts/ci/emblem_variants.py`). 그래서 어떤 배경 위에서도 흰 박스나 흰 글자 없이 배경이 비쳐 보인다.
+
+앱에서는 `GNULogo`의 `tone` 속성으로 고른다: `auto`(기본, 테마 대응) / `color`(인쇄) / `white`(색 배경).
+화면 UI는 `prefers-color-scheme`에 따라 라이트/다크로 바뀌고, 인쇄는 항상 라이트로 출력된다.
+파비콘은 `gnu-emblem-c-adaptive.svg`다.
 
 - SVG는 여백 없이 도형 경계에 맞춘 viewBox이며 배경은 투명하다. 앱과 인쇄에서는 SVG를 쓴다.
 - PNG는 투명 배경, 시그니처 가로 1200px / 엠블럼 1024px (문서·슬라이드용).

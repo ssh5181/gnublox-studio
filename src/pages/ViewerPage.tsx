@@ -11,7 +11,7 @@ export default function ViewerPage() {
     <main className="mx-auto max-w-6xl px-4 py-8">
       <p className="text-sm font-semibold text-gnu-blue">{meta.academicYear}</p>
       <h1 className="mt-1 text-2xl font-extrabold">{meta.title}</h1>
-      <p className="mt-1 text-sm text-gnu-grey/70">{meta.publisher}</p>
+      <p className="mt-1 text-sm text-ui-ink-muted">{meta.publisher}</p>
 
       <div className="mt-8 space-y-6">
         {colleges.map((college) => (
@@ -19,7 +19,7 @@ export default function ViewerPage() {
             <h2 className="border-l-4 border-gnu-blue pl-2 text-lg font-bold">{college.name}</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {college.departments.map((d) => (
-                <article key={d.id} className="rounded-lg border border-gnu-silver/70 bg-white p-4">
+                <article key={d.id} className="rounded-lg border border-ui-line bg-ui-surface p-4">
                   <h3 className="font-bold">{d.name}</h3>
                   <ul className="mt-2 space-y-1 text-sm">
                     {d.modules.map((m) => (
@@ -27,7 +27,7 @@ export default function ViewerPage() {
                         <CareerTag career={m.career} />
                         <span className="font-semibold">{m.code}</span>
                         <span className="truncate">{m.name}</span>
-                        <span className="ml-auto shrink-0 text-xs text-gnu-grey/70">
+                        <span className="ml-auto shrink-0 text-xs text-ui-ink-muted">
                           {m.minCredits}/{m.totalCredits}학점 · {m.courses.length}과목
                         </span>
                       </li>

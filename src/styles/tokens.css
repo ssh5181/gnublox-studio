@@ -20,6 +20,30 @@
   --category-elective: var(--gnu-silver); /* 전선 */
   --category-general: #e2e8f0; /* 일선 */
 
+  /*
+   * 화면 UI 시맨틱 토큰 (브라우저 테마 대응).
+   * 브랜드 색(--gnu-*)은 고정이고, 화면 배경·글자·테두리만 테마에 따라 바뀐다.
+   * 인쇄에는 적용하지 않는다 (screen 한정).
+   */
+  --ui-bg: var(--gnu-bg);
+  --ui-surface: #ffffff;
+  --ui-ink: var(--gnu-grey);
+  --ui-ink-muted: rgb(67 82 90 / 0.7);
+  --ui-line: rgb(188 190 192 / 0.7);
+  --ui-hover: var(--gnu-blue-tint);
+  color-scheme: light dark;
+
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --ui-bg: #0f1a20;
+    --ui-surface: #17242c;
+    --ui-ink: #e6edf1;
+    --ui-ink-muted: rgb(230 237 241 / 0.65);
+    --ui-line: rgb(188 190 192 / 0.22);
+    --ui-hover: rgb(0 158 219 / 0.16);
+  }
 }

@@ -7,7 +7,7 @@ const TONE: Record<Tone, string> = {
   gold: 'bg-gnu-gold text-white',
   grey: 'bg-gnu-grey text-white',
   teal: 'bg-gnu-teal text-white',
-  outline: 'border border-gnu-silver text-gnu-grey bg-white',
+  outline: 'border border-ui-line text-ui-ink bg-ui-surface',
 }
 
 export function Badge({ tone = 'outline', children, className = '' }: { tone?: Tone; children: ReactNode; className?: string }) {

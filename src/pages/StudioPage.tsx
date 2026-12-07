@@ -28,7 +28,7 @@ export default function StudioPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
-      <p className="mt-1 text-sm text-gnu-grey/70">
+      <p className="mt-1 text-sm text-ui-ink-muted">
         파일은 이 브라우저 안에서만 읽고 처리하며, 어떤 서버로도 전송되지 않습니다.
       </p>
 
@@ -39,7 +39,7 @@ export default function StudioPage() {
         </label>
         <button
           type="button"
-          className="rounded border border-gnu-blue px-4 py-2 text-sm font-bold text-gnu-blue hover:bg-gnu-blue-tint"
+          className="rounded border border-gnu-blue px-4 py-2 text-sm font-bold text-gnu-blue hover:bg-ui-hover"
           onClick={() => {
             setParsed(parseCsvText(sampleCsv))
             setFileName('샘플: 영어영문학부 영어전공')
@@ -61,8 +61,8 @@ export default function StudioPage() {
               ['교과목', result.summary.courses],
               ['편성 건수', result.summary.placements],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-lg border border-gnu-silver/70 bg-white p-3">
-                <dt className="text-xs text-gnu-grey/70">{k}</dt>
+              <div key={k} className="rounded-lg border border-ui-line bg-ui-surface p-3">
+                <dt className="text-xs text-ui-ink-muted">{k}</dt>
                 <dd className="text-2xl font-extrabold text-gnu-blue">{v}</dd>
               </div>
             ))}
