@@ -1,44 +1,111 @@
-import { CareerTag } from '../components/common/CareerTag'
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { PrintDocument } from '../components/print/PrintDocument'
+import { AboutView } from '../components/viewer/AboutView'
+import { DeptView } from '../components/viewer/DeptView'
+import { ViewerHome } from '../components/viewer/ViewerHome'
+import { ViewerNav } from '../components/viewer/ViewerNav'
 import { publishedCurriculum } from '../data'
+import { usePersistentState } from '../hooks/usePersistentState'
+import { findDepartment } from '../utils/viewer'
+
+const data = publishedCurriculum
+const printMeta = {
+  academicYear: data.meta.academicYear,
+  title: data.meta.title,
+  publisher: data.meta.publisher,
+}
+
+function DeptRoute({
+  selections,
+  setSelections,
+}: {
+  selections: Record<string, string[]>
+  setSelections: (f: (s: Record<string, string[]>) => Record<string, string[]>) => void
+}) {
+  const { deptId = '' } = useParams()
+  const dept = findDepartment(data.colleges, deptId)
+  if (!dept) return <Navigate to="/" replace />
+
+  const print = () => {
+    const prev = document.title
+    document.title = `${data.meta.academicYear} GNUBLOX ${dept.name}`
+    const restore = () => {
+      document.title = prev
+      window.removeEventListener('afterprint', restore)
+    }
+    window.addEventListener('afterprint', restore)
+    window.print()
+  }
+
+  return (
+    <DeptView
+      key={dept.id}
+      dept={dept}
+      selectedKeys={selections[dept.id] ?? []}
+      onSelectedChange={(keys) => setSelections((s) => ({ ...s, [dept.id]: keys }))}
+      onPrint={print}
+    />
+  )
+}
+
+/** 인쇄 전용: 현재 학과 Part 1·2만 출력 (화면에서는 숨김) */
+function DeptPrint() {
+  const { deptId = '' } = useParams()
+  const dept = findDepartment(data.colleges, deptId)
+  return dept ? <PrintDocument meta={printMeta} colleges={data.colleges} departments={[dept]} scope="selected" /> : null
+}
 
 /**
- * Viewer 모드 (/). 1단계에서는 배포 JSON 로드 확인용 목록만 보여준다.
- * 네비게이션·검색·인터랙티브 로드맵·이수 시뮬레이터는 6단계에서 구현한다.
+ * 학생용 Viewer (/). 배포 JSON(src/data/published-curriculum.json)만 읽는다.
+ * - /            처음 화면 (단과대별 학과 카드)
+ * - /about       GNUBLOX 소개·FAQ
+ * - /dept/:id    학과 상세 (진로 필터, 인터랙티브 로드맵, 이수 시뮬레이터, PDF 저장)
  */
 export default function ViewerPage() {
-  const { meta, colleges } = publishedCurriculum
-  return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
-      <p className="text-sm font-semibold text-gnu-blue">{meta.academicYear}</p>
-      <h1 className="mt-1 text-2xl font-extrabold">{meta.title}</h1>
-      <p className="mt-1 text-sm text-ui-ink-muted">{meta.publisher}</p>
+  const location = useLocation()
+  const activeDeptId = location.pathname.startsWith('/dept/')
+    ? decodeURIComponent(location.pathname.slice(6))
+    : undefined
+  const [navOpen, setNavOpen] = useState(false)
+  const [selections, setSelections] = usePersistentState<Record<string, string[]>>('gnublox.viewer.selections', {})
 
-      <div className="mt-8 space-y-6">
-        {colleges.map((college) => (
-          <section key={college.name}>
-            <h2 className="border-l-4 border-gnu-blue pl-2 text-lg font-bold">{college.name}</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {college.departments.map((d) => (
-                <article key={d.id} className="rounded-lg border border-ui-line bg-ui-surface p-4">
-                  <h3 className="font-bold">{d.name}</h3>
-                  <ul className="mt-2 space-y-1 text-sm">
-                    {d.modules.map((m) => (
-                      <li key={m.code} className="flex items-center gap-2">
-                        <CareerTag career={m.career} />
-                        <span className="font-semibold">{m.code}</span>
-                        <span className="truncate">{m.name}</span>
-                        <span className="ml-auto shrink-0 text-xs text-ui-ink-muted">
-                          {m.minCredits}/{m.totalCredits}학점 · {m.courses.length}과목
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+
+  return (
+    <>
+      <div className="no-print mx-auto max-w-7xl px-4 py-6 lg:flex lg:gap-6 lg:py-8">
+        <aside className="mb-5 lg:sticky lg:top-20 lg:mb-0 lg:max-h-[calc(100vh-6rem)] lg:w-60 lg:shrink-0 lg:overflow-y-auto">
+          <button
+            type="button"
+            onClick={() => setNavOpen((o) => !o)}
+            aria-expanded={navOpen}
+            className="flex w-full items-center justify-between rounded-lg border border-ui-line bg-ui-surface px-3 py-2 text-sm font-bold lg:hidden"
+          >
+            학과 찾기 · 검색
+            <span className={`text-xs transition ${navOpen ? 'rotate-180' : ''}`}>▼</span>
+          </button>
+          <div
+            className={`${navOpen ? 'mt-2 block rounded-lg border border-ui-line bg-ui-surface p-3' : 'hidden'} lg:block lg:border-0 lg:bg-transparent lg:p-0`}
+          >
+            <ViewerNav data={data} activeDeptId={activeDeptId} onNavigate={() => setNavOpen(false)} />
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1">
+          <Routes>
+            <Route index element={<ViewerHome data={data} />} />
+            <Route path="about" element={<AboutView />} />
+            <Route path="dept/:deptId" element={<DeptRoute selections={selections} setSelections={setSelections} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
       </div>
-    </main>
+      <Routes>
+        <Route path="dept/:deptId" element={<DeptPrint />} />
+        <Route path="*" element={null} />
+      </Routes>
+    </>
   )
 }
