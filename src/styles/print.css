@@ -1,0 +1,53 @@
+/*
+ * A4 세로 단일 판형 인쇄 스타일 (기반).
+ * 페이지별 레이아웃(표지·목차·학과 Part1/2 등)은 3~5단계에서 추가한다.
+ * 유효 영역: 186mm × 271mm
+ */
+@page {
+  size: A4 portrait;
+  margin: 12mm 12mm 14mm 12mm;
+}
+
+.print-document {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-document {
+    display: block;
+    width: 186mm;
+  }
+
+  .print-page {
+    break-after: page;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+  }
+
+  .avoid-break {
+    break-inside: avoid;
+  }
+
+  /* 진단 오버레이는 화면 전용 */
+  .diagnostic-overlay {
+    display: none !important;
+  }
+}
