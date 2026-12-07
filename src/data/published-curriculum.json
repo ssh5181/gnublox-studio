@@ -1,0 +1,305 @@
+{
+  "meta": {
+    "schemaVersion": 1,
+    "academicYear": "2027학년도",
+    "title": "GNUBLOX 교육과정 가이드북",
+    "publisher": "경상국립대학교 교육혁신처",
+    "generatedAt": "2026-12-07T00:00:00.000Z"
+  },
+  "colleges": [
+    {
+      "name": "인문대학",
+      "departments": [
+        {
+          "id": "인문대학__영어영문학부_영어전공",
+          "name": "영어영문학부 영어전공",
+          "college": "인문대학",
+          "modules": [
+            {
+              "code": "취업A",
+              "name": "외교·통역·공공 영어통번역",
+              "kind": "선택",
+              "career": "취업",
+              "minCredits": 9,
+              "totalCredits": 9,
+              "destination": "대사관 직원, 공무원, 통역사 등 외교·공공 분야",
+              "description": "영어통번역 핵심 모듈. 통번역 이론과 국제행사·비즈니스 통번역, 직업별 통번역 실무를 익히고 AI 번역 포스트에디팅·감수 역량을 갖춤.",
+              "courses": [
+                {
+                  "key": "code:11026828",
+                  "code": "11026828",
+                  "name": "영어통번역의이론과실제",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 2,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 2
+                },
+                {
+                  "key": "code:11027491",
+                  "code": "11027491",
+                  "name": "국제행사및비즈니스영어통번역",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 2,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [
+                    "취업C"
+                  ],
+                  "rowNumber": 3
+                },
+                {
+                  "key": "name:AI활용직업별영어통번역연습",
+                  "code": "신설",
+                  "name": "AI활용직업별영어통번역연습",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": true,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [
+                    "취업C"
+                  ],
+                  "rowNumber": 4
+                }
+              ]
+            },
+            {
+              "code": "취업B",
+              "name": "국제서비스·항공 영어",
+              "kind": "선택",
+              "career": "취업",
+              "minCredits": 9,
+              "totalCredits": 9,
+              "destination": "항공사 등 국제서비스 분야",
+              "description": "음성학과 서비스·항공 영어 글쓰기 핵심 모듈. 영어 발음·말소리 분석과 음성인식·변환 AI 활용, 서비스 현장 영어 문서 작성 역량을 갖춤.",
+              "courses": [
+                {
+                  "key": "name:서비스·항공영어글쓰기",
+                  "code": "신설",
+                  "name": "서비스·항공영어글쓰기",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": true,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 5
+                },
+                {
+                  "key": "name:AI활용영어말소리분석",
+                  "code": "신설",
+                  "name": "AI활용영어말소리분석",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": true,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 6
+                },
+                {
+                  "key": "code:11025724",
+                  "code": "11025724",
+                  "name": "영어말소리의구성",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 4,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 7
+                }
+              ]
+            },
+            {
+              "code": "취업C",
+              "name": "국제비즈니스 영어",
+              "kind": "선택",
+              "career": "취업",
+              "minCredits": 9,
+              "totalCredits": 15,
+              "destination": "일반기업, 국제비즈니스 분야",
+              "description": "코퍼스·통사론 핵심 모듈과 비즈니스 통번역, 언어데이터·구문 분석과 NLP 기초, 비즈니스 통번역 역량을 갖춤.",
+              "courses": [
+                {
+                  "key": "code:11023492",
+                  "code": "11023492",
+                  "name": "빅데이터와영어",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 2,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 8
+                },
+                {
+                  "key": "code:11027491",
+                  "code": "11027491",
+                  "name": "국제행사및비즈니스영어통번역",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 2,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [
+                    "취업A"
+                  ],
+                  "rowNumber": 9
+                },
+                {
+                  "key": "name:AI활용직업별영어통번역연습",
+                  "code": "신설",
+                  "name": "AI활용직업별영어통번역연습",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": true,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [
+                    "취업A"
+                  ],
+                  "rowNumber": 10
+                },
+                {
+                  "key": "code:11027490",
+                  "code": "11027490",
+                  "name": "AI활용영어담화문법",
+                  "category": "전필",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 11
+                },
+                {
+                  "key": "code:11027492",
+                  "code": "11027492",
+                  "name": "AI활용영어의사용과의미",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 4,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 12
+                }
+              ]
+            },
+            {
+              "code": "취업D",
+              "name": "영어교육 PBL",
+              "kind": "선택",
+              "career": "취업",
+              "minCredits": 9,
+              "totalCredits": 12,
+              "destination": "영어교사 등 영어교육 분야",
+              "description": "영어교육 핵심 모듈. 어휘학습·발표·토론·문해력 PBL 수업을 통해 영어교육 실천 역량과 AI 튜터링·학습자료 활용 역량을 갖춤.",
+              "courses": [
+                {
+                  "key": "code:11026821",
+                  "code": "11026821",
+                  "name": "뇌기반영어어휘학습PBL",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 2,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 13
+                },
+                {
+                  "key": "code:11021509",
+                  "code": "11021509",
+                  "name": "영어프리젠테이션PBL",
+                  "category": "전필",
+                  "credits": 3,
+                  "year": 3,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 14
+                },
+                {
+                  "key": "code:11026822",
+                  "code": "11026822",
+                  "name": "영어발표와토론PBL",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 4,
+                  "semesters": [
+                    1
+                  ],
+                  "isNew": false,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 15
+                },
+                {
+                  "key": "name:AI시대영어문해력PBL",
+                  "code": "신설",
+                  "name": "AI시대영어문해력PBL",
+                  "category": "전선",
+                  "credits": 3,
+                  "year": 4,
+                  "semesters": [
+                    2
+                  ],
+                  "isNew": true,
+                  "isCoreInModule": false,
+                  "sharedModuleCodes": [],
+                  "rowNumber": 16
+                }
+              ]
+            }
+          ],
+          "maxYear": 4
+        }
+      ]
+    }
+  ]
+}

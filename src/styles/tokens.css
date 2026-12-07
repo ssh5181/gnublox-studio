@@ -1,0 +1,25 @@
+/* 경상국립대학교 BS13 전용색상 기반 전역 디자인 토큰 */
+:root {
+  --gnu-blue: #009edb; /* PANTONE 2192 C — 메인 브랜드, [연구] 진로, 전공필수 강조 */
+  --gnu-grey: #43525a; /* PANTONE Coolgray 11 C — 헤딩, 표 헤더, 본문 다크 텍스트 */
+  --gnu-silver: #bcbec0; /* PANTONE 877 C — 테두리, 그리드, 로드맵 연결선 */
+  --gnu-gold: #b3a177; /* PANTONE 871 C — [창업] 진로, 인증 배지, [신설] 배지 */
+  --gnu-teal: #0d9488; /* 보조 기능색 — [취업] 진로 */
+  --gnu-blue-tint: #ebf7fc; /* 연배경, 모듈 헤더 틴트 */
+  --gnu-bg: #f8fafc; /* 웹 대시보드 배경 (인쇄 시 #fff) */
+
+  /* 진로 유형 매핑 */
+  --career-research: var(--gnu-blue);
+  --career-employment: var(--gnu-teal);
+  --career-startup: var(--gnu-gold);
+  --career-etc: var(--gnu-grey);
+
+  /* 이수구분 매핑 */
+  --category-basic: #7dd3fc; /* 전기 */
+  --category-required: var(--gnu-blue); /* 전필 */
+  --category-elective: var(--gnu-silver); /* 전선 */
+  --category-general: #e2e8f0; /* 일선 */
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}

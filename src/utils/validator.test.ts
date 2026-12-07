@@ -1,0 +1,118 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import type { ColumnKey, RawRow } from '../types/curriculum'
+import { parseBuffer } from './excelParser'
+import { buildCurriculum, classifyCareer, parseSemesters, parseYear } from './validator'
+
+const base: Partial<Record<ColumnKey, string>> = {
+  연번: '1',
+  대학: '공과대학',
+  '학부(과)': '기계공학부',
+  모듈구분: '필수',
+  모듈코드: '연구A',
+  모듈명: '설계 연구',
+  모듈최소인증학점: '9',
+  학수번호: '100',
+  교과목명: '기계설계',
+  이수구분: '전필',
+  학점: '3',
+  개설학년: '2',
+  개설학기: '1',
+  '진출분야(도착점)': '연구소',
+  모듈설명: '설명',
+}
+let n = 2
+const row = (over: Partial<Record<ColumnKey, string>> = {}): RawRow => ({ rowNumber: ++n, values: { ...base, ...over } })
+
+describe('값 정규화', () => {
+  it('모듈코드 접두어로 진로를 분류한다', () => {
+    expect(classifyCareer('연구A')).toBe('연구')
+    expect(classifyCareer('취업B')).toBe('취업')
+    expect(classifyCareer('창업A')).toBe('창업')
+    expect(classifyCareer('융합A')).toBe('기타')
+  })
+  it('학년·학기를 해석한다', () => {
+    expect(parseYear('3')).toBe(3)
+    expect(parseYear('5학년')).toBe(5)
+    expect(parseYear('전학년')).toBe('전학년')
+    expect(parseYear('7')).toBeNull()
+    expect(parseSemesters('1,2')).toEqual([1, 2])
+    expect(parseSemesters('2학기')).toEqual([2])
+    expect(parseSemesters('양학기')).toEqual([1, 2])
+    expect(parseSemesters('3')).toBeNull()
+  })
+})
+
+describe('buildCurriculum', () => {
+  it('내장 샘플(영어영문학부 영어전공)을 원본 양식의 로드맵과 같게 계층화한다', () => {
+    const buf = readFileSync(new URL('../data/sample-english.csv', import.meta.url))
+    const parsed = parseBuffer(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, 's.csv')
+    const { data, issues, summary } = buildCurriculum(parsed)
+    expect(summary).toEqual({ colleges: 1, departments: 1, modules: 4, courses: 13, placements: 15 })
+    expect(issues).toEqual([])
+    const mods = data.colleges[0].departments[0].modules
+    expect(mods.map((m) => `${m.code} ${m.minCredits}/${m.totalCredits}`)).toEqual(['취업A 9/9', '취업B 9/9', '취업C 9/15', '취업D 9/12'])
+    const a = mods[0].courses
+    expect(a.find((c) => c.code === '11027491')!.sharedModuleCodes).toEqual(['취업C'])
+    // 신설 과목은 교과목명 기준으로 중복 매핑
+    const newCourse = a.find((c) => c.name === 'AI활용직업별영어통번역연습')!
+    expect(newCourse.isNew).toBe(true)
+    expect(newCourse.sharedModuleCodes).toEqual(['취업C'])
+    expect(mods[1].courses.every((c) => c.sharedModuleCodes.length === 0)).toBe(true)
+  })
+
+  it('이름이 다른 신설 과목은 중복으로 보지 않는다', () => {
+    const { data } = buildCurriculum([
+      row({ 학수번호: '신설', 교과목명: 'A' }),
+      row({ 모듈코드: '연구B', 학수번호: '신설', 교과목명: 'B' }),
+    ])
+    const mods = data.colleges[0].departments[0].modules
+    expect(mods[0].courses[0].sharedModuleCodes).toEqual([])
+  })
+
+  it('학점 미달을 경고한다', () => {
+    const { issues } = buildCurriculum([row(), row({ 학수번호: '101', 교과목명: '열역학' })])
+    expect(issues.map((i) => i.type)).toEqual(['credit-shortage'])
+    expect(issues[0].message).toContain('6학점')
+  })
+
+  it('학기 병목(4과목 이상 또는 12학점 이상)을 경고한다', () => {
+    const rows = [1, 2, 3, 4].map((i) => row({ 학수번호: String(200 + i), 교과목명: `과목${i}`, 개설학년: '3', 개설학기: '1' }))
+    const { issues, stats } = buildCurriculum(rows)
+    const slot = stats[0].bySemester.find((s) => s.label === '3-1')!
+    expect(slot).toMatchObject({ courseCount: 4, credits: 12 })
+    const bottlenecks = issues.filter((i) => i.type === 'semester-bottleneck')
+    expect(bottlenecks).toHaveLength(2) // 학과 전체 + 모듈 내
+    expect(bottlenecks.every((i) => i.semesterLabel === '3-1')).toBe(true)
+  })
+
+  it('누락값·숫자 오류·모듈 정보 불일치를 감지한다', () => {
+    const { issues } = buildCurriculum([
+      row({ 교과목명: '', 학수번호: '300' }),
+      row({ 학수번호: '301', 교과목명: '동역학', 학점: '삼', 모듈설명: '다른 설명' }),
+      row({ 학수번호: '302', 교과목명: '재료', 학점: '6' }),
+    ])
+    const types = issues.map((i) => i.type)
+    expect(types).toContain('missing-value')
+    expect(types).toContain('invalid-number')
+    expect(types).toContain('module-info-mismatch')
+    expect(issues.find((i) => i.type === 'missing-value')!.message).toContain('교과목명')
+  })
+
+  it('5~6학년 과목이 있으면 maxYear를 확장한다', () => {
+    const { data, stats } = buildCurriculum([row({ 개설학년: '6', 학점: '9' })])
+    expect(data.colleges[0].departments[0].maxYear).toBe(6)
+    expect(stats[0].bySemester).toHaveLength(12)
+  })
+
+  it('입력 순서대로 대학 > 학과 > 모듈을 구성한다', () => {
+    const { data } = buildCurriculum([
+      row({ 학점: '9' }),
+      row({ 대학: '인문대학', '학부(과)': '사학과', 모듈코드: '창업A', 학점: '9' }),
+      row({ '학부(과)': '전자공학부', 모듈코드: '취업A', 학점: '9' }),
+    ])
+    expect(data.colleges.map((c) => c.name)).toEqual(['공과대학', '인문대학'])
+    expect(data.colleges[0].departments.map((d) => d.name)).toEqual(['기계공학부', '전자공학부'])
+    expect(data.colleges[1].departments[0].modules[0].career).toBe('창업')
+  })
+})

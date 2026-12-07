@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/print.css';
+
+/* Tailwind 유틸리티에서 GNU 토큰 사용: bg-gnu-blue, text-gnu-grey 등 */
+@theme inline {
+  --color-gnu-blue: var(--gnu-blue);
+  --color-gnu-grey: var(--gnu-grey);
+  --color-gnu-silver: var(--gnu-silver);
+  --color-gnu-gold: var(--gnu-gold);
+  --color-gnu-teal: var(--gnu-teal);
+  --color-gnu-blue-tint: var(--gnu-blue-tint);
+  --color-gnu-bg: var(--gnu-bg);
+  --font-sans: var(--font-sans);
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--gnu-grey);
+  background: var(--gnu-bg);
+  word-break: keep-all;
+}
