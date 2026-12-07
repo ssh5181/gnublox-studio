@@ -6,7 +6,7 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 | 단계 | 범위 | 주요 산출물 | 완료 기준 |
 | --- | --- | --- | --- |
 | **1. 기반 + 데이터 엔진** ✅ | Vite + React + TS + Tailwind 스캐폴드, GNU 디자인 토큰, 타입, xlsx/csv 파서, 검증·계층화 엔진, 샘플 JSON, 라우팅·`VITE_ENABLE_STUDIO` | `types/curriculum.ts`, `utils/excelParser.ts`, `utils/validator.ts`, `styles/tokens.css`, `styles/print.css`(기반), `data/published-curriculum.json`, `GNULogo`(폴백) | 표준 양식 샘플이 원본 로드맵(9/9, 9/9, 9/15, 9/12)과 같게 변환, 단위 테스트 통과, Studio 비활성 빌드에서 Studio 코드 제거 |
-| 2. Studio 모드 | 드래그앤드롭 업로더, 검증 대시보드(요약 카드·오류 리스트·학기별 통계표/차트), 출력 설정 사이드바(학년도·제목·발행처·출력 범위·진단 오버레이), JSON 내보내기 | `components/studio/*` | 업로드→진단→JSON 다운로드가 브라우저 안에서 완결 |
+| **2. Studio 모드** ✅ | 드래그앤드롭 업로더, 검증 대시보드(요약 카드·오류 리스트·학기별 통계표/차트), 출력 설정 사이드바(학년도·제목·발행처·출력 범위·진단 오버레이), JSON 내보내기 | `components/studio/*` | 업로드→진단→JSON 다운로드가 브라우저 안에서 완결 |
 | 3. 인쇄 엔진 ① 학과 Part 1 | `PrintDocument` 골격, 학과 헤더, 모듈 구성표(`break-inside: avoid`), 인쇄 버튼 | `components/print/PrintDocument`, `DeptModuleTable`, `print.css` 확장 | Chrome 인쇄 미리보기에서 모듈이 페이지 경계에서 잘리지 않음 |
 | 4. 인쇄 엔진 ② 이수체계도 로드맵 | 186mm 고정 그리드(32/126/28mm), 8→10→12학기 동적 확장, 과목 블록·흐름선·도착점 카드·범례, 7개 초과 시 분할 + 학기 헤더 반복 | `DeptRoadmapPrint` | 샘플·5~6학년 테스트 데이터로 A4 1쪽 출력 확인 |
 | 5. 합본 가이드북 페이지 | 표지, 목차(자동), GNUBLOX 이해(인라인 SVG 다이어그램), 이수체계도 안내·FAQ 5문항, 단과대 간지, 출력 범위(합본/선택 학과) | `CoverPage`, `TocPage`, `IntroPage`, `FaqPage`, `CollegeDivider` | 합본 PDF 페이지 순서·쪽 나눔이 PRD 구조와 일치 |
@@ -25,3 +25,10 @@ PRD(`PRD.md`, Google Drive "GNUBLOX 웹페이지 및 pdf 자료 빌더 개발" �
 - CI 에셋(`gnu-signature-vertical`, `gnu-emblem-a/b`) 원본 파일 제공 필요. 없으면 SVG 텍스트 폴백으로 표시된다.
 - SheetJS: npm 레지스트리 최신은 0.18.5이며 알려진 취약점(프로토타입 오염·ReDoS)이 있다. 공식 CDN 배포판 0.20.3으로 교체 권장:
   `npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
+
+## 2단계에서 정한 사항
+- 업로드 데이터는 저장하지 않고, 출력 설정(학년도·제목·발행처·범위·병목 기준)만 브라우저 `localStorage`에 저장한다.
+- 병목 기준(과목 수·학점)은 Studio 사이드바에서 바꿀 수 있고 진단·통계에 즉시 반영된다.
+- 배포용 JSON은 출력 범위와 상관없이 **전체 데이터**를 내보내며, 진단용 `rowNumber`는 뺀다.
+- 화면 UI는 브라우저 라이트/다크 테마를 따르고, 인쇄는 항상 라이트로 출력한다.
+- `A4 PDF 인쇄` 버튼은 인쇄 문서가 붙는 3단계 이후 활성화한다.

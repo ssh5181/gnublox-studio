@@ -1,89 +1,122 @@
 import { useMemo, useState } from 'react'
+import { DeptPreview } from '../components/studio/DeptPreview'
+import { FileUploader } from '../components/studio/FileUploader'
+import { PrintSettings } from '../components/studio/PrintSettings'
+import { SemesterStatsTable } from '../components/studio/SemesterStatsTable'
+import { SummaryCards } from '../components/studio/SummaryCards'
+import { ValidationPanel } from '../components/studio/ValidationPanel'
+import { DEFAULT_SETTINGS, type StudioSettings } from '../components/studio/studioTypes'
 import sampleCsv from '../data/sample-english.csv?raw'
-import { parseCsvText, parseFile } from '../utils/excelParser'
-import { buildCurriculum } from '../utils/validator'
+import { usePersistentState } from '../hooks/usePersistentState'
 import type { ParseResult } from '../types/curriculum'
+import { parseCsvText, parseFile } from '../utils/excelParser'
+import { downloadJson, toPublishedCurriculum } from '../utils/exportJson'
+import { buildCurriculum } from '../utils/validator'
 
-/**
- * Studio 모드 (/studio). 1단계에서는 파서·진단 엔진을 확인하는 최소 화면이다.
- * 드래그앤드롭 업로더, 검증 대시보드, 출력 설정, JSON 내보내기는 2단계에서 구현한다.
- */
+interface Source {
+  label: string
+  detail?: string
+  parsed: ParseResult
+}
+
+/** A4 인쇄 문서(PrintDocument)는 3~5단계에서 연결한다 */
+const PRINT_READY = false
+
 export default function StudioPage() {
-  const [parsed, setParsed] = useState<ParseResult | null>(null)
-  const [fileName, setFileName] = useState('')
+  const [source, setSource] = useState<Source | null>(null)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const result = useMemo(() => (parsed ? buildCurriculum(parsed) : null), [parsed])
+  const [settings, setSettings] = usePersistentState<StudioSettings>('gnublox.studio.settings', DEFAULT_SETTINGS)
+  const patch = (p: Partial<StudioSettings>) => setSettings((s) => ({ ...s, ...p }))
 
-  const onFile = async (file: File | undefined) => {
-    if (!file) return
+  const result = useMemo(
+    () =>
+      source
+        ? buildCurriculum(source.parsed, {
+            bottleneckCourseCount: settings.bottleneckCourseCount,
+            bottleneckCredits: settings.bottleneckCredits,
+          })
+        : null,
+    [source, settings.bottleneckCourseCount, settings.bottleneckCredits],
+  )
+
+  const colleges = result?.data.colleges ?? []
+  const allDepts = colleges.flatMap((c) => c.departments)
+  const shownDepts = settings.scope === 'all' ? allDepts : allDepts.filter((d) => settings.selectedDeptIds.includes(d.id))
+  const shownStats = (result?.stats ?? []).filter((s) => shownDepts.some((d) => d.id === s.departmentId))
+
+  const load = (parsed: ParseResult, label: string, detail?: string) => {
+    setSource({ parsed, label, detail })
+    // 새 데이터에 없는 학과 선택은 정리
+    const ids = new Set(buildCurriculum(parsed).data.colleges.flatMap((c) => c.departments.map((d) => d.id)))
+    setSettings((s) => ({ ...s, selectedDeptIds: s.selectedDeptIds.filter((id) => ids.has(id)) }))
+  }
+
+  const onFile = async (file: File) => {
     setError('')
+    setLoading(true)
     try {
-      setParsed(await parseFile(file))
-      setFileName(file.name)
+      const parsed = await parseFile(file)
+      if (parsed.rows.length === 0 && parsed.missingColumns.length > 0) {
+        throw new Error('헤더를 찾지 못했습니다. 표준 양식의 "모듈코드", "교과목명" 컬럼이 있는지 확인해 주세요.')
+      }
+      const detail = [parsed.sheetName && `시트: ${parsed.sheetName}`, parsed.encoding?.toUpperCase(), `${parsed.rows.length}행`]
+        .filter(Boolean)
+        .join(' · ')
+      load(parsed, file.name, detail)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setLoading(false)
     }
   }
 
+  const onSample = () => {
+    const parsed = parseCsvText(sampleCsv)
+    load(parsed, '샘플: 영어영문학부 영어전공', `${parsed.rows.length}행`)
+  }
+
+  const onExportJson = () => {
+    if (!result) return
+    downloadJson(toPublishedCurriculum(result.data, settings))
+  }
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
-      <p className="mt-1 text-sm text-ui-ink-muted">
-        파일은 이 브라우저 안에서만 읽고 처리하며, 어떤 서버로도 전송되지 않습니다.
-      </p>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <label className="cursor-pointer rounded bg-gnu-blue px-4 py-2 text-sm font-bold text-white hover:opacity-90">
-          .xlsx / .csv 파일 선택
-          <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-        </label>
-        <button
-          type="button"
-          className="rounded border border-gnu-blue px-4 py-2 text-sm font-bold text-gnu-blue hover:bg-ui-hover"
-          onClick={() => {
-            setParsed(parseCsvText(sampleCsv))
-            setFileName('샘플: 영어영문학부 영어전공')
-          }}
-        >
-          샘플 데이터로 체험
-        </button>
-        {fileName && <span className="text-sm">불러온 파일: <b>{fileName}</b></span>}
+    <main className="no-print mx-auto max-w-7xl px-4 py-8">
+      <div className="flex flex-wrap items-end gap-2">
+        <h1 className="text-2xl font-extrabold">GNUBLOX Studio</h1>
+        <p className="pb-1 text-sm text-ui-ink-muted">편성표 업로드 → 진단 → 미리보기 → A4 PDF · 배포 JSON</p>
       </div>
-      {error && <p className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
 
-      {result && parsed && (
-        <section className="mt-8 space-y-6">
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {[
-              ['단과대', result.summary.colleges],
-              ['학부(과)', result.summary.departments],
-              ['모듈', result.summary.modules],
-              ['교과목', result.summary.courses],
-              ['편성 건수', result.summary.placements],
-            ].map(([k, v]) => (
-              <div key={k} className="rounded-lg border border-ui-line bg-ui-surface p-3">
-                <dt className="text-xs text-ui-ink-muted">{k}</dt>
-                <dd className="text-2xl font-extrabold text-gnu-blue">{v}</dd>
-              </div>
-            ))}
-          </dl>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-6">
+          <FileUploader onFile={onFile} onSample={onSample} loading={loading} sourceLabel={source?.label} sourceDetail={source?.detail} />
+          {error && <p className="rounded border border-red-500/50 bg-red-500/10 p-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
 
-          <div>
-            <h2 className="font-bold">진단 결과 ({result.issues.length}건)</h2>
-            {result.issues.length === 0 ? (
-              <p className="mt-2 text-sm text-gnu-teal">발견된 문제가 없습니다.</p>
-            ) : (
-              <ul className="mt-2 space-y-1 text-sm">
-                {result.issues.map((i, idx) => (
-                  <li key={idx} className={i.severity === 'error' ? 'text-red-600' : 'text-amber-700'}>
-                    [{i.severity === 'error' ? '오류' : '경고'}] {i.message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
+          {result ? (
+            <>
+              <SummaryCards summary={result.summary} issues={result.issues} />
+              <ValidationPanel issues={result.issues} />
+              <SemesterStatsTable stats={shownStats} courseLimit={settings.bottleneckCourseCount} creditLimit={settings.bottleneckCredits} />
+              <DeptPreview departments={shownDepts} issues={result.issues} showDiagnostics={settings.showDiagnostics} />
+            </>
+          ) : (
+            <p className="rounded-xl border border-ui-line bg-ui-surface p-6 text-center text-sm text-ui-ink-muted">
+              편성표를 올리거나 샘플 데이터로 시작하면 진단 결과와 미리보기가 여기에 표시됩니다.
+            </p>
+          )}
+        </div>
+
+        <PrintSettings
+          settings={settings}
+          onChange={patch}
+          colleges={colleges}
+          hasData={!!result}
+          onExportJson={onExportJson}
+          onPrint={() => window.print()}
+          printReady={PRINT_READY}
+        />
+      </div>
     </main>
   )
 }
