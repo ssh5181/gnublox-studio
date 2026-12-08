@@ -45,7 +45,17 @@ export interface Module {
   totalCredits: number
   destination: string
   description: string
+  /** 모듈연번: 본부가 매기는 전체 모듈 일련번호 (선택) */
+  seq?: number
+  /** 모듈개설시기: 이 모듈을 처음 운영하는 학년도·학기 (선택) */
+  openTerm?: OpenTerm
   courses: Course[]
+}
+
+/** 모듈개설시기. 양식에는 '2026.1학기'처럼 적는다 */
+export interface OpenTerm {
+  year: number
+  semester: 1 | 2
 }
 
 export interface Department {
@@ -95,6 +105,8 @@ export type ColumnKey =
   | '진출분야(도착점)'
   | '모듈설명'
   | '모듈내필수'
+  | '모듈연번'
+  | '모듈개설시기'
 
 export interface RawRow {
   /** 원본 시트 기준 행 번호 (1-based) */

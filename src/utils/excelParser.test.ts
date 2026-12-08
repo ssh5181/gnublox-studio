@@ -24,6 +24,14 @@ describe('excelParser', () => {
     expect(r.missingColumns).toEqual(['모듈설명'])
   })
 
+  it('표준 편성표의 모듈연번·모듈개설시기 컬럼을 읽고, 범례 행은 건너뛴다', () => {
+    const r = rowsFromMatrix([['GNUBLOX 모듈형 교육과정 편성표'], [...HEADER, '모듈내필수', '모듈연번', ' 모듈 개설시기 '], [...ROW, '', '25', '2027.1학기'], ['[범례] 노란색 모듈코드 = 임의 부여']])
+    expect(r.missingColumns).toEqual([])
+    expect(r.columns.slice(-2)).toEqual(['모듈연번', '모듈개설시기'])
+    expect(r.rows).toHaveLength(1)
+    expect(r.rows[0].values['모듈개설시기']).toBe('2027.1학기')
+  })
+
   it('헤더를 못 찾으면 모든 필수 컬럼을 누락으로 보고한다', () => {
     const r = rowsFromMatrix([['a', 'b'], ['1', '2']])
     expect(r.rows).toEqual([])

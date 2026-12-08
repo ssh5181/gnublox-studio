@@ -1,4 +1,5 @@
 import { Badge } from '../common/Badge'
+import { formatOpenTerm } from '../../utils/openTerm'
 import { CareerTag } from '../common/CareerTag'
 import { CAREER_COLOR } from '../common/careerColors'
 import { CATEGORY_COLOR, CATEGORY_LABEL } from '../common/categoryColors'
@@ -60,6 +61,8 @@ export function DeptPreview({ departments, issues, showDiagnostics }: Props) {
                         <span>
                           최소 {m.minCredits} / 편성 {m.totalCredits}학점
                         </span>
+                        {m.openTerm && <span>{formatOpenTerm(m.openTerm)} 개설</span>}
+                        {m.seq !== undefined && <span>모듈연번 {m.seq}</span>}
                         {short && <span className="diagnostic-overlay font-bold text-red-600 dark:text-red-400">학점 미달</span>}
                       </div>
                       <ul className="mt-1.5 space-y-1 text-sm">

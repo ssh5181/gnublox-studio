@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { formatOpenTerm } from '../../utils/openTerm'
 import type { Department, Module } from '../../types/curriculum'
 import { flowSegment, placeModule, roadmapColumns } from '../../utils/roadmap'
 import { CareerTag } from '../common/CareerTag'
@@ -59,6 +60,7 @@ export function InteractiveRoadmap({ dept, modules, focus, onFocus, selected }: 
                   </div>
                   <div className="mt-1 text-[12px] font-semibold leading-snug">{row.module.name}</div>
                   <div className="mt-1 text-[11px] text-ui-ink-muted">인증 {row.module.minCredits}학점</div>
+                  {row.module.openTerm && <div className="text-[11px] text-ui-ink-muted">{formatOpenTerm(row.module.openTerm)} 개설</div>}
                 </div>
                 {row.cells.map((cell, i) => {
                   const seg = flowSegment(row, i)

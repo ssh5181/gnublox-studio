@@ -1,4 +1,5 @@
 import type { Course, Department } from '../../types/curriculum'
+import { formatOpenTerm } from '../../utils/openTerm'
 import { DeptHeader } from './DeptHeader'
 import { CAREER_HEX, CATEGORY_HEX } from './printColors'
 import type { PrintMeta } from './printTypes'
@@ -64,6 +65,7 @@ export function DeptModuleTable({ dept, meta }: { dept: Department; meta: PrintM
                   <div className="p-module-info__credits">
                     인증 <b>{m.minCredits}</b> / 편성 <b className={short ? 'p-warn' : ''}>{m.totalCredits}</b>학점
                   </div>
+                  {m.openTerm && <div className="p-module-info__credits">{formatOpenTerm(m.openTerm)} 개설</div>}
                 </td>
                 <td className="p-courses">
                   <table>

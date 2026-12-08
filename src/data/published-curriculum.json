@@ -24,6 +24,11 @@
               "totalCredits": 9,
               "destination": "대사관 직원, 공무원, 통역사 등 외교·공공 분야",
               "description": "영어통번역 핵심 모듈. 통번역 이론과 국제행사·비즈니스 통번역, 직업별 통번역 실무를 익히고 AI 번역 포스트에디팅·감수 역량을 갖춤.",
+              "seq": 25,
+              "openTerm": {
+                "year": 2027,
+                "semester": 1
+              },
               "courses": [
                 {
                   "key": "code:11026828",
@@ -82,6 +87,11 @@
               "totalCredits": 9,
               "destination": "항공사 등 국제서비스 분야",
               "description": "음성학과 서비스·항공 영어 글쓰기 핵심 모듈. 영어 발음·말소리 분석과 음성인식·변환 AI 활용, 서비스 현장 영어 문서 작성 역량을 갖춤.",
+              "seq": 26,
+              "openTerm": {
+                "year": 2027,
+                "semester": 1
+              },
               "courses": [
                 {
                   "key": "name:서비스·항공영어글쓰기",
@@ -136,6 +146,11 @@
               "totalCredits": 15,
               "destination": "일반기업, 국제비즈니스 분야",
               "description": "코퍼스·통사론 핵심 모듈과 비즈니스 통번역, 언어데이터·구문 분석과 NLP 기초, 비즈니스 통번역 역량을 갖춤.",
+              "seq": 27,
+              "openTerm": {
+                "year": 2027,
+                "semester": 1
+              },
               "courses": [
                 {
                   "key": "code:11023492",
@@ -222,6 +237,11 @@
               "totalCredits": 12,
               "destination": "영어교사 등 영어교육 분야",
               "description": "영어교육 핵심 모듈. 어휘학습·발표·토론·문해력 PBL 수업을 통해 영어교육 실천 역량과 AI 튜터링·학습자료 활용 역량을 갖춤.",
+              "seq": 28,
+              "openTerm": {
+                "year": 2027,
+                "semester": 1
+              },
               "courses": [
                 {
                   "key": "code:11026821",
