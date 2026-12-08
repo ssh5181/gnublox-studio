@@ -5,6 +5,7 @@
  */
 import type { ColumnKey, CurriculumData, Department, DepartmentStats, ParseResult, RawRow, ValidationIssue } from '../types/curriculum'
 import { diffDepartment, type DeptDiff } from './deptDiff'
+import { sortBy } from './collegeOrder'
 import { departmentsToRows } from './exportXlsx'
 import { buildCurriculum, type ValidatorOptions } from './validator'
 
@@ -116,7 +117,8 @@ export function buildBatch(files: BatchFile[], published: CurriculumData, option
       d.errors += 1
     }
   }
-  return { files: fileResults, depts }
+  // 학과 목록은 파일 순서가 아니라 단과대학·학과 공식 순서로 보여 준다
+  return { files: fileResults, depts: sortBy(depts, (d) => d.dept) }
 }
 
 /** 공개 가능: 오류가 없고, 공개본과 달라진 내용이 있는 학과 */

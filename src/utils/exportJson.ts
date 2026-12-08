@@ -1,4 +1,5 @@
 import type { CurriculumData, CurriculumMeta } from '../types/curriculum'
+import { sortColleges } from './collegeOrder'
 
 /**
  * 배포용 JSON 만들기. 진단용 내부 필드(rowNumber)를 빼고 메타데이터(학년도·제목·발행처)를 반영한다.
@@ -18,7 +19,7 @@ export function toPublishedCurriculum(
       publisher: meta.publisher,
       generatedAt: now.toISOString(),
     },
-    colleges: data.colleges.map((college) => ({
+    colleges: sortColleges(data.colleges).map((college) => ({
       ...college,
       departments: college.departments.map((dept) => ({
         ...dept,
