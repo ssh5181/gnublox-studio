@@ -1,4 +1,5 @@
 import type { Module } from '../../types/curriculum'
+import { formatOpenTerm } from '../../utils/openTerm'
 import { moduleProgress } from '../../utils/viewer'
 import { CareerTag } from '../common/CareerTag'
 import { CAREER_COLOR } from '../common/careerColors'
@@ -49,6 +50,7 @@ export function ModuleSimulator({ modules, selected, onToggle, focus, onFocus }:
                 </h3>
                 <p className="mt-0.5 text-xs text-ui-ink-muted">
                   모듈 {m.kind} · 편성 {m.totalCredits}학점 · 인증 {m.minCredits}학점
+                  {m.openTerm && ` · ${formatOpenTerm(m.openTerm)} 개설`}
                 </p>
               </div>
               {p.certified && <CertifiedBadge />}

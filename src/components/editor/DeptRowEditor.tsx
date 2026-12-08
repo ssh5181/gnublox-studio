@@ -26,6 +26,8 @@ const COLUMNS: { key: ColumnKey; label: string; w: string }[] = [
   { key: '모듈내필수', label: '모듈내필수', w: 'w-14' },
   { key: '진출분야(도착점)', label: '진출분야', w: 'w-44' },
   { key: '모듈설명', label: '모듈설명', w: 'w-64' },
+  { key: '모듈연번', label: '모듈연번', w: 'w-14' },
+  { key: '모듈개설시기', label: '개설시기', w: 'w-24' },
 ]
 
 const sevStyle = { error: 'bg-red-600 text-white', warning: 'bg-amber-500 text-white', info: 'bg-gnu-grey text-white' }

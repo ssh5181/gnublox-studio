@@ -5,6 +5,7 @@
 import * as XLSX from 'xlsx'
 import type { ColumnKey, Department } from '../types/curriculum'
 import { OPTIONAL_COLUMNS, REQUIRED_COLUMNS } from './excelParser'
+import { formatOpenTermCell } from './openTerm'
 
 export const FORM_SHEET_NAME = '1. 모듈편성표_입력'
 const COLUMNS: ColumnKey[] = [...REQUIRED_COLUMNS, ...OPTIONAL_COLUMNS]
@@ -32,6 +33,8 @@ export function departmentsToRows(departments: Department[]): Record<ColumnKey, 
           '진출분야(도착점)': m.destination,
           모듈설명: m.description,
           모듈내필수: c.isCoreInModule ? 'O' : '',
+          모듈연번: m.seq ?? '',
+          모듈개설시기: m.openTerm ? formatOpenTermCell(m.openTerm) : '',
         })
       }
     }
@@ -39,7 +42,7 @@ export function departmentsToRows(departments: Department[]): Record<ColumnKey, 
   return rows
 }
 
-export function departmentsToWorkbook(departments: Department[], title = 'GNUBLOX 모듈형 전공교육과정 편성표'): XLSX.WorkBook {
+export function departmentsToWorkbook(departments: Department[], title = 'GNUBLOX 모듈형 교육과정 편성표'): XLSX.WorkBook {
   const rows = departmentsToRows(departments)
   const matrix: (string | number)[][] = [[title], COLUMNS, ...rows.map((r) => COLUMNS.map((c) => r[c]))]
   const sheet = XLSX.utils.aoa_to_sheet(matrix)

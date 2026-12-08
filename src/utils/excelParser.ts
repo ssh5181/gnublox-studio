@@ -23,7 +23,8 @@ export const REQUIRED_COLUMNS: ColumnKey[] = [
   '모듈설명',
 ]
 
-export const OPTIONAL_COLUMNS: ColumnKey[] = ['모듈내필수']
+/** 표준 편성표(2026.12) 순서: 모듈내필수, 모듈연번, 모듈개설시기. 없어도 읽는다 (예전 양식 호환) */
+export const OPTIONAL_COLUMNS: ColumnKey[] = ['모듈내필수', '모듈연번', '모듈개설시기']
 
 const ALL_COLUMNS: ColumnKey[] = [...REQUIRED_COLUMNS, ...OPTIONAL_COLUMNS]
 
@@ -36,6 +37,8 @@ export function normalizeHeader(value: string): string {
     .replace(/학부\/과|학부·과|학부과/g, '학부(과)')
     .replace(/^진출분야$/, '진출분야(도착점)')
     .replace(/^최소인증학점$/, '모듈최소인증학점')
+    .replace(/^(모듈)?(개설시기|개설시점|운영시기|모듈개설학기)$/, '모듈개설시기')
+    .replace(/^모듈(일련번호|번호|순번)$/, '모듈연번')
 }
 
 const HEADER_LOOKUP = new Map<string, ColumnKey>(

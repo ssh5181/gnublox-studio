@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { ColumnKey, RawRow } from '../types/curriculum'
 import { parseBuffer } from './excelParser'
-import { buildCurriculum, classifyCareer, parseSemesters, parseYear } from './validator'
+import { buildCurriculum, classifyCareer, parseOpenTerm, parseSemesters, parseYear } from './validator'
 
 const base: Partial<Record<ColumnKey, string>> = {
   연번: '1',
@@ -114,5 +114,55 @@ describe('buildCurriculum', () => {
     expect(data.colleges.map((c) => c.name)).toEqual(['공과대학', '인문대학'])
     expect(data.colleges[0].departments.map((d) => d.name)).toEqual(['기계공학부', '전자공학부'])
     expect(data.colleges[1].departments[0].modules[0].career).toBe('창업')
+  })
+})
+
+describe('표준 편성표(2026.12): 모듈연번·모듈개설시기', () => {
+  const withCols = (rows: RawRow[]) => ({
+    rows,
+    sheetName: '1. 모듈편성표_입력',
+    columns: [...(Object.keys(base) as ColumnKey[]), '모듈연번', '모듈개설시기'] as ColumnKey[],
+    missingColumns: [],
+  })
+
+  it('모듈개설시기 표기를 해석한다', () => {
+    expect(parseOpenTerm('2026.1학기')).toEqual({ year: 2026, semester: 1 })
+    expect(parseOpenTerm('2027 - 2')).toEqual({ year: 2027, semester: 2 })
+    expect(parseOpenTerm('2026학년도 2학기')).toEqual({ year: 2026, semester: 2 })
+    expect(parseOpenTerm('2026.2')).toEqual({ year: 2026, semester: 2 })
+    expect(parseOpenTerm('내년')).toBeNull()
+    expect(parseOpenTerm('2026.3학기')).toBeNull()
+  })
+
+  it('모듈에 연번과 개설시기를 담는다', () => {
+    const r = buildCurriculum(withCols([row({ 모듈연번: '7', 모듈개설시기: '2027.1학기' }), row({ 교과목명: '열역학', 학수번호: '101', 모듈연번: '7', 모듈개설시기: '2027.1학기' })]))
+    const m = r.data.colleges[0].departments[0].modules[0]
+    expect(m.seq).toBe(7)
+    expect(m.openTerm).toEqual({ year: 2027, semester: 1 })
+    expect(r.issues.filter((i) => i.message.includes('모듈연번') || i.message.includes('모듈개설시기'))).toEqual([])
+  })
+
+  it('형식 오류·모듈 안 불일치·연번 중복·개설시기 누락을 알린다', () => {
+    const r = buildCurriculum(
+      withCols([
+        row({ 모듈연번: '1', 모듈개설시기: '2027.1학기' }),
+        row({ 교과목명: '열역학', 학수번호: '101', 모듈연번: '1', 모듈개설시기: '2027.2학기' }),
+        row({ 모듈코드: '취업A', 모듈명: '현장', 모듈연번: '1', 모듈개설시기: '언젠가' }),
+        row({ 모듈코드: '창업A', 모듈명: '창업', 모듈연번: '삼' }),
+      ]),
+    )
+    const msgs = r.issues.map((i) => `${i.severity}:${i.message}`)
+    expect(msgs.some((m) => m.startsWith('warning') && m.includes('모듈개설시기 값이'))).toBe(true)
+    expect(msgs.some((m) => m.startsWith('warning') && m.includes("'언젠가'"))).toBe(true)
+    expect(msgs.some((m) => m.startsWith('warning') && m.includes("모듈연번 '삼'"))).toBe(true)
+    expect(msgs.some((m) => m.startsWith('warning') && m.includes('모듈연번 1이(가) 여러 모듈'))).toBe(true)
+    expect(msgs.filter((m) => m.startsWith('info') && m.includes('모듈개설시기가 비어')).length).toBe(2)
+    expect(r.issues.filter((i) => i.severity === 'error')).toEqual([])
+  })
+
+  it('예전 양식(두 컬럼 없음)은 그대로 읽고 개설시기 누락을 알리지 않는다', () => {
+    const r = buildCurriculum([row()])
+    expect(r.data.colleges[0].departments[0].modules[0].openTerm).toBeUndefined()
+    expect(r.issues.filter((i) => i.message.includes('모듈개설시기'))).toEqual([])
   })
 })

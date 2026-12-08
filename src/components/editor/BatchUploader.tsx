@@ -76,7 +76,12 @@ export function BatchUploader({ onFiles, onSample, onLoadPublished, publishedDep
 
       <div className="mt-4 grid gap-3 border-t border-ui-line pt-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <div className="font-semibold">공개본 받기·바로 고치기</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">공개본 받기·바로 고치기</span>
+            <button type="button" className={outline} onClick={() => downloadDepartmentsXlsx([], 'GNUBLOX_모듈형교육과정_편성표_빈양식.xlsx')}>
+              빈 양식 받기
+            </button>
+          </div>
           <p className="text-xs text-ui-ink-muted">빈 양식이나 현재 공개본을 학과에 보낼 때, 또는 공문 없이 오탈자만 고칠 때 씁니다.</p>
           {publishedDepts.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">

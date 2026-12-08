@@ -4,6 +4,7 @@
  * 학점 미달 / 학기 병목 / 누락값 검증을 수행한다.
  */
 import { REQUIRED_COLUMNS } from './excelParser'
+import { formatOpenTermCell, parseOpenTerm } from './openTerm'
 import type {
   BuildResult,
   CareerType,
@@ -96,6 +97,8 @@ export function parseNumber(value: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+export { formatOpenTerm, formatOpenTermCell, parseOpenTerm } from './openTerm'
+
 const isYes = (v: string | undefined) => !!v && /^(o|y|yes|예|○|●|v|✓)$/i.test(v.trim())
 
 export const isNewCourseCode = (code: string) => code.replace(/\s+/g, '') === '신설'
@@ -119,7 +122,7 @@ interface ModuleDraft {
   module: Module
   firstRow: number
   /** 모듈 정보 불일치 검사용 기준값 */
-  ref: { name: string; kind: string; min: string; destination: string; description: string }
+  ref: { name: string; kind: string; min: string; destination: string; description: string; seq: string; openTerm: string }
 }
 
 interface DeptDraft {
@@ -134,6 +137,8 @@ const MODULE_INFO_FIELDS: Array<[keyof ModuleDraft['ref'], ColumnKey]> = [
   ['min', '모듈최소인증학점'],
   ['destination', '진출분야(도착점)'],
   ['description', '모듈설명'],
+  ['seq', '모듈연번'],
+  ['openTerm', '모듈개설시기'],
 ]
 
 export function buildCurriculum(
@@ -205,6 +210,16 @@ export function buildCurriculum(
     if (get('이수구분') && category === null) {
       issues.push({ severity: 'warning', type: 'invalid-value', message: `${row.rowNumber}행: 이수구분 '${get('이수구분')}'은(는) 표준값(전기/전필/전선/일선)이 아닙니다.`, ...ctx })
     }
+    const seqRaw = get('모듈연번')
+    const seq = parseNumber(seqRaw)
+    if (seqRaw && (seq === null || !Number.isInteger(seq) || seq < 1)) {
+      issues.push({ severity: 'warning', type: 'invalid-number', message: `${row.rowNumber}행: 모듈연번 '${seqRaw}'은(는) 1 이상의 정수가 아닙니다.`, ...ctx })
+    }
+    const openTermRaw = get('모듈개설시기')
+    const openTerm = parseOpenTerm(openTermRaw)
+    if (openTermRaw && openTerm === null) {
+      issues.push({ severity: 'warning', type: 'invalid-value', message: `${row.rowNumber}행: 모듈개설시기 '${openTermRaw}'을(를) 해석할 수 없습니다. (예: 2027.1학기)`, ...ctx })
+    }
     const kind = normalizeModuleKind(get('모듈구분'))
     if (get('모듈구분') && kind === null) {
       issues.push({ severity: 'warning', type: 'invalid-value', message: `${row.rowNumber}행: 모듈구분 '${get('모듈구분')}'은(는) 필수/선택이 아닙니다.`, ...ctx })
@@ -223,6 +238,8 @@ export function buildCurriculum(
       min: minCreditsRaw,
       destination: get('진출분야(도착점)'),
       description: get('모듈설명'),
+      seq: seq !== null && Number.isInteger(seq) && seq >= 1 ? String(seq) : '',
+      openTerm: openTerm ? formatOpenTermCell(openTerm) : '',
     }
     if (!draft) {
       draft = {
@@ -237,6 +254,8 @@ export function buildCurriculum(
           totalCredits: 0,
           destination: ref.destination,
           description: ref.description,
+          ...(ref.seq ? { seq: Number(ref.seq) } : {}),
+          ...(openTerm ? { openTerm } : {}),
           courses: [],
         },
       }
@@ -260,6 +279,8 @@ export function buildCurriculum(
       m.destination ||= draft.ref.destination
       m.description ||= draft.ref.description
       if (!m.minCredits && minCredits) m.minCredits = minCredits
+      if (m.seq === undefined && draft.ref.seq) m.seq = Number(draft.ref.seq)
+      if (!m.openTerm && openTerm) m.openTerm = openTerm
     }
 
     const name = get('교과목명')
@@ -279,6 +300,32 @@ export function buildCurriculum(
       rowNumber: row.rowNumber,
     }
     draft.module.courses.push(course)
+  }
+
+  // 모듈연번 중복: 서로 다른 모듈이 같은 번호를 쓰면 경고
+  const seqOwners = new Map<number, string[]>()
+  for (const [collegeName, deptMap] of colleges) {
+    for (const [, d] of deptMap) {
+      for (const draft of d.modules.values()) {
+        const m = draft.module
+        if (m.seq !== undefined) seqOwners.set(m.seq, [...(seqOwners.get(m.seq) ?? []), `${d.name} ${m.code}`])
+        if (parse.columns.includes('모듈개설시기') && !m.openTerm) {
+          issues.push({
+            severity: 'info',
+            type: 'missing-value',
+            message: `모듈 ${m.code}(${m.name})의 모듈개설시기가 비어 있습니다. (예: 2027.1학기)`,
+            college: collegeName,
+            department: d.name,
+            moduleCode: m.code,
+            rowNumber: draft.firstRow,
+          })
+        }
+      }
+    }
+  }
+  for (const [seq, owners] of seqOwners) {
+    if (owners.length < 2) continue
+    issues.push({ severity: 'warning', type: 'invalid-value', message: `모듈연번 ${seq}이(가) 여러 모듈(${owners.join(', ')})에 쓰였습니다.` })
   }
 
   // 4) 후처리: 학점 합계, 중복 과목 매핑, 학점 미달, 학기 통계·병목
