@@ -57,10 +57,8 @@ export function classifyCareer(moduleCode: string): CareerType {
 
 export function normalizeCategory(value: string): CourseCategory | null {
   const v = value.replace(/\s+/g, '')
-  if (v === '전기' || v === '전공기초') return '전기'
   if (v === '전필' || v === '전공필수') return '전필'
   if (v === '전선' || v === '전공선택') return '전선'
-  if (v === '일선' || v === '일반선택') return '일선'
   return null
 }
 
@@ -208,7 +206,7 @@ export function buildCurriculum(
     }
     const category = normalizeCategory(get('이수구분'))
     if (get('이수구분') && category === null) {
-      issues.push({ severity: 'warning', type: 'invalid-value', message: `${row.rowNumber}행: 이수구분 '${get('이수구분')}'은(는) 표준값(전기/전필/전선/일선)이 아닙니다.`, ...ctx })
+      issues.push({ severity: 'error', type: 'invalid-value', message: `${row.rowNumber}행: 이수구분 '${get('이수구분')}'은(는) 쓸 수 없습니다. 경상국립대학교 전공 교과목 이수구분은 전필(전공필수)·전선(전공선택)만 씁니다.`, ...ctx })
     }
     const seqRaw = get('모듈연번')
     const seq = parseNumber(seqRaw)

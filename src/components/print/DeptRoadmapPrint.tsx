@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Department } from '../../types/curriculum'
+import { STANDARD_CATEGORIES } from '../../types/curriculum'
 import { departmentRoadmap, flowSegment } from '../../utils/roadmap'
 import { DeptHeader } from './DeptHeader'
 import { CAREER_HEX, CATEGORY_HEX } from './printColors'
@@ -26,7 +27,7 @@ export function DeptRoadmapPrint({ dept, meta }: { dept: Department; meta: Print
       <DeptHeader dept={dept} meta={meta} part="Part 2 · 이수체계도 로드맵" />
       {/* 범례는 표 위에 둔다: 표 아래에 두면 모듈이 많을 때 범례만 다음 쪽으로 넘어간다 */}
       <div className="p-legend p-legend--top" aria-label="범례">
-        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
+        {STANDARD_CATEGORIES.map((k) => (
           <span key={k}>
             <i className="p-bar" style={{ background: CATEGORY_HEX[k] }} />
             {k}

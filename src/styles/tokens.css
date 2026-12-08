@@ -15,10 +15,8 @@
   --career-etc: var(--gnu-grey);
 
   /* 이수구분 매핑 */
-  --category-basic: #7dd3fc; /* 전기 */
   --category-required: var(--gnu-blue); /* 전필 */
   --category-elective: var(--gnu-silver); /* 전선 */
-  --category-general: #e2e8f0; /* 일선 */
 
   /*
    * 화면 UI 시맨틱 토큰 (브라우저 테마 대응).

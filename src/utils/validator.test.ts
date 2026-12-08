@@ -166,3 +166,22 @@ describe('표준 편성표(2026.12): 모듈연번·모듈개설시기', () => {
     expect(r.issues.filter((i) => i.message.includes('모듈개설시기'))).toEqual([])
   })
 })
+
+describe('이수구분', () => {
+  it('전필·전선(약어와 전체 이름)만 받는다', () => {
+    const r = buildCurriculum([
+      row({ 학수번호: '201', 이수구분: '전필' }),
+      row({ 학수번호: '202', 이수구분: '전공선택' }),
+    ])
+    expect(r.issues.filter((i) => i.severity === 'error')).toEqual([])
+    const cats = r.data.colleges[0].departments[0].modules[0].courses.map((c) => c.category)
+    expect(cats).toEqual(['전필', '전선'])
+  })
+
+  it.each(['전공기초', '전기', '일반선택', '일선', '교양'])("'%s'는 오류로 표시한다", (value) => {
+    const r = buildCurriculum([row({ 학수번호: '301', 이수구분: value })])
+    const errs = r.issues.filter((i) => i.severity === 'error' && i.message.includes('이수구분'))
+    expect(errs).toHaveLength(1)
+    expect(errs[0].message).toContain('전필(전공필수)·전선(전공선택)만')
+  })
+})

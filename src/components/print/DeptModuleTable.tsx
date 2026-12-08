@@ -1,4 +1,5 @@
 import type { Course, Department } from '../../types/curriculum'
+import { STANDARD_CATEGORIES } from '../../types/curriculum'
 import { formatOpenTerm } from '../../utils/openTerm'
 import { DeptHeader } from './DeptHeader'
 import { CAREER_HEX, CATEGORY_HEX } from './printColors'
@@ -23,7 +24,7 @@ export function DeptModuleTable({ dept, meta }: { dept: Department; meta: PrintM
     <section className="print-page p-dept" data-dept={dept.id}>
       <DeptHeader dept={dept} meta={meta} part="Part 1 · 모듈 구성 및 설명" />
       <div className="p-legend p-legend--top" aria-label="범례">
-        {(['전기', '전필', '전선', '일선'] as const).map((k) => (
+        {STANDARD_CATEGORIES.map((k) => (
           <span key={k}>
             <i className="p-dot" style={{ background: CATEGORY_HEX[k] }} />
             {k}

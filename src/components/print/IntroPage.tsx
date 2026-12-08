@@ -1,5 +1,5 @@
 import { CAREER_TRACKS, FLEX_PROGRAMS, INTRO } from '../../content/guidebook'
-import { CAREER_HEX } from './printColors'
+import { CAREER_HEX, CATEGORY_HEX } from './printColors'
 import type { PrintMeta } from './printTypes'
 
 /** 교과목 블록 → 모듈 조립 → 역량 인증 흐름 다이어그램 (인라인 SVG, 벡터 인쇄) */
@@ -19,9 +19,8 @@ function AssemblyDiagram() {
   return (
     <svg viewBox="0 0 186 78" className="p-diagram" role="img" aria-label="교과목 블록을 모듈로 조립해 역량을 인증받는 흐름">
       <text x="20" y="9" textAnchor="middle" fontSize="5.6" fontWeight="700" fill="#43525A">① 전공 교과목</text>
-      {block(7, 14, '#7DD3FC', '전기')}
-      {block(7, 31, '#009EDB', '전필')}
-      {block(7, 48, '#BCBEC0', '전선')}
+      {block(7, 21, CATEGORY_HEX.전필, '전필')}
+      {block(7, 41, CATEGORY_HEX.전선, '전선')}
       {arrow(38)}
       <text x="88" y="9" textAnchor="middle" fontSize="5.6" fontWeight="700" fill="#43525A">② 진로 모듈 조립 (9~15학점)</text>
       {[0, 1, 2].map((i) => (

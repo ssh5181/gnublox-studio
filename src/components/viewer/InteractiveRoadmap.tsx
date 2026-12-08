@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { formatOpenTerm } from '../../utils/openTerm'
+import { STANDARD_CATEGORIES } from '../../types/curriculum'
 import type { Department, Module } from '../../types/curriculum'
 import { flowSegment, placeModule, roadmapColumns } from '../../utils/roadmap'
 import { CareerTag } from '../common/CareerTag'
@@ -106,7 +107,7 @@ export function InteractiveRoadmap({ dept, modules, focus, onFocus, selected }: 
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ui-ink-muted">
-        {(['전기', '전필', '전선', '일선'] as const).map((c) => (
+        {STANDARD_CATEGORIES.map((c) => (
           <span key={c} className="inline-flex items-center gap-1">
             <span className="inline-block h-3 w-1 rounded" style={{ backgroundColor: CATEGORY_COLOR[c] }} />
             {CATEGORY_LABEL[c]}

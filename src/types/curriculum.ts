@@ -9,8 +9,14 @@ export type CareerType = '연구' | '취업' | '창업' | '기타'
 /** 모듈구분 */
 export type ModuleKind = '필수' | '선택'
 
-/** 이수구분: 전기(전공기초) / 전필(전공필수) / 전선(전공선택) / 일선(일반선택) */
-export type CourseCategory = '전기' | '전필' | '전선' | '일선' | '기타'
+/**
+ * 이수구분: 전필(전공필수) / 전선(전공선택).
+ * 경상국립대학교 전공 교과목은 이 두 가지만 쓴다. '기타'는 값이 없을 때의 내부 대비값이다.
+ */
+export type CourseCategory = '전필' | '전선' | '기타'
+
+/** 범례·안내에 표시하는 표준 이수구분 */
+export const STANDARD_CATEGORIES = ['전필', '전선'] as const
 
 /** 개설학년: 1~6 또는 전학년 */
 export type OfferedYear = number | '전학년'
