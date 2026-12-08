@@ -1,9 +1,10 @@
 /** 공개본에 학과 반영 (서버 공개 반영과 입력 화면 미리보기가 같은 규칙을 쓴다) */
 import type { CurriculumData, CurriculumMeta, Department } from '../types/curriculum.js'
+import { sortColleges } from './collegeOrder.js'
 
 /**
- * 공개본에 학과들을 반영한다. 같은 ID의 학과는 그 자리에서 교체하고, 새 학과는 해당 대학 끝에 붙인다.
- * 대학이 없으면 새로 만든다.
+ * 공개본에 학과들을 반영한다. 같은 ID의 학과는 교체하고, 새 학과·새 대학은 추가한다.
+ * 결과의 단과대학·학과 순서는 공식 순서(src/content/collegeOrder.ts)를 따른다.
  */
 export function mergeDepartments(
   base: CurriculumData,
@@ -35,6 +36,7 @@ export function mergeDepartments(
       publisher: meta.publisher ?? base.meta.publisher,
       generatedAt: now.toISOString(),
     },
-    colleges: colleges.filter((c) => c.departments.length > 0),
+    // 반영 순서와 관계없이 단과대학·학과는 공식 순서(정원표)로 둔다
+    colleges: sortColleges(colleges.filter((c) => c.departments.length > 0)),
   }
 }

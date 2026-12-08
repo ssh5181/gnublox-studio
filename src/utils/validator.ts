@@ -3,6 +3,8 @@
  * RawRow[] → College[] > Department[] > Module[] > Course[] 변환과
  * 학점 미달 / 학기 병목 / 누락값 검증을 수행한다.
  */
+import { COLLEGE_ORDER_SOURCE } from '../content/collegeOrder'
+import { isKnownCollege, sortColleges } from './collegeOrder'
 import { REQUIRED_COLUMNS } from './excelParser'
 import { formatOpenTermCell, parseOpenTerm } from './openTerm'
 import type {
@@ -334,6 +336,16 @@ export function buildCurriculum(
   let placementCount = 0
 
   for (const [collegeName, deptMap] of colleges) {
+    // 정원표에 없는 대학 이름: 학과마다 경고 (공개는 막지 않음)
+    if (collegeName !== '(대학 미입력)' && !isKnownCollege(collegeName)) {
+      for (const [, d] of deptMap) issues.push({
+        severity: 'warning',
+        type: 'invalid-value',
+        message: `단과대학 '${collegeName}'은(는) ${COLLEGE_ORDER_SOURCE}에 없는 이름입니다. 표기를 확인해 주세요. (목록에서는 정원표의 대학들 뒤에 놓입니다)`,
+        college: collegeName,
+        department: d.name,
+      })
+    }
     const departments: Department[] = []
     for (const [, d] of deptMap) {
       const modules = [...d.modules.values()].map((x) => x.module)
@@ -421,7 +433,8 @@ export function buildCurriculum(
   }
 
   return {
-    data: { meta, colleges: resultColleges },
+    // 입력 순서와 관계없이 단과대학·학과는 공식 순서(정원표)로
+    data: { meta, colleges: sortColleges(resultColleges) },
     issues,
     stats,
     summary: {

@@ -105,15 +105,15 @@ describe('buildCurriculum', () => {
     expect(stats[0].bySemester).toHaveLength(12)
   })
 
-  it('입력 순서대로 대학 > 학과 > 모듈을 구성한다', () => {
+  it('대학 > 학과 > 모듈을 구성하고, 대학은 정원표 순서로 둔다', () => {
     const { data } = buildCurriculum([
       row({ 학점: '9' }),
       row({ 대학: '인문대학', '학부(과)': '사학과', 모듈코드: '창업A', 학점: '9' }),
       row({ '학부(과)': '전자공학부', 모듈코드: '취업A', 학점: '9' }),
     ])
-    expect(data.colleges.map((c) => c.name)).toEqual(['공과대학', '인문대학'])
-    expect(data.colleges[0].departments.map((d) => d.name)).toEqual(['기계공학부', '전자공학부'])
-    expect(data.colleges[1].departments[0].modules[0].career).toBe('창업')
+    expect(data.colleges.map((c) => c.name)).toEqual(['인문대학', '공과대학'])
+    expect(data.colleges[1].departments.map((d) => d.name)).toEqual(['기계공학부', '전자공학부'])
+    expect(data.colleges[0].departments[0].modules[0].career).toBe('창업')
   })
 })
 

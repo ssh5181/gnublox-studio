@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { editorApi } from '../editor/editorApi'
 import type { CurriculumData } from '../types/curriculum'
+import { sortCurriculum } from '../utils/collegeOrder'
 import { CurriculumContext } from './curriculumContext'
 import { publishedCurriculum } from './index'
 
@@ -9,7 +10,9 @@ import { publishedCurriculum } from './index'
  * 서버가 없는 정적 호스팅에서도 내장 JSON으로 그대로 동작한다.
  */
 export function CurriculumProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<CurriculumData>(publishedCurriculum)
+  const [raw, setData] = useState<CurriculumData>(publishedCurriculum)
+  // 예전에 저장된 공개본도 화면에서는 단과대학·학과 공식 순서로 보인다
+  const data = useMemo(() => sortCurriculum(raw), [raw])
   const [ready, setReady] = useState(false)
 
   const load = useCallback(
