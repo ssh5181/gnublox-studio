@@ -25,7 +25,7 @@ export function FaqPage({ meta }: { meta: PrintMeta }) {
         </div>
         <div className="p-guide__item">
           <h4>이수구분</h4>
-          {([['전기', '전공기초'], ['전필', '전공필수'], ['전선', '전공선택'], ['일선', '일반선택']] as const).map(([k, label]) => (
+          {([['전필', '전공필수'], ['전선', '전공선택']] as const).map(([k, label]) => (
             <p key={k}><i className="p-bar" style={{ background: CATEGORY_HEX[k] }} /> {k} · {label}</p>
           ))}
         </div>
