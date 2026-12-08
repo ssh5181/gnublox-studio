@@ -8,6 +8,7 @@ export interface EditorState {
   openLogin: () => void
   login: (code: string) => Promise<void>
   logout: () => void
+  /** 본부 입력자모드인지 (학과 화면의 '이 학과 수정하기' 표시용) */
   canEdit: (deptId: string) => boolean
 }
 

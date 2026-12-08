@@ -1,31 +1,33 @@
 /** 입력자모드 API 클라이언트 (서버: server/handlers.ts) */
 import type { CurriculumData, Department } from '../types/curriculum'
 
-export type EditorRole = 'admin' | 'dept'
-
 export interface EditorSession {
-  role: EditorRole
+  role: 'admin'
   label: string
-  depts: string[]
   exp: number
 }
 
-export interface DraftRecord {
-  department: Department
-  submittedBy: string
-  submittedRole: EditorRole
-  submittedAt: string
-  note: string
-  sourceName?: string
-  warnings?: number
+/** 반영 이력 한 건 (서버: PublishLogEntry) */
+export interface PublishLogEntry {
+  id: string
+  at: string
+  by: string
+  account: string
+  receiptNo?: string
+  receiptDate?: string
+  note?: string
+  departments: { id: string; name: string; college: string; change: string }[]
+  snapshotKey: string
 }
 
-export interface IssuedCodeView {
-  id: string
-  label: string
-  depts: string[]
-  createdAt: string
-  createdBy: string
+export interface PublishRecord {
+  /** 반영 담당자 이름 */
+  by?: string
+  /** 공문 접수번호 */
+  receiptNo?: string
+  /** 공문 접수일 YYYY-MM-DD */
+  receiptDate?: string
+  note?: string
 }
 
 export class ApiError extends Error {
@@ -62,16 +64,8 @@ export const editorApi = {
   /** 공개 데이터. fresh=true면 CDN 캐시를 거치지 않는다 (공개 직후) */
   curriculum: (fresh = false) =>
     call<CurriculumData>(fresh ? `/api/curriculum?t=${Date.now()}` : '/api/curriculum', { cache: fresh ? 'no-store' : 'default' }),
-  drafts: (token: string) => call<{ drafts: DraftRecord[] }>('/api/drafts', { token }),
-  saveDrafts: (token: string, payload: { departments: Department[]; note: string; sourceName?: string; warnings?: number }) =>
-    call<{ saved: string[] }>('/api/drafts', { method: 'PUT', token, body: JSON.stringify(payload) }),
-  deleteDraft: (token: string, deptId: string) =>
-    call<{ deleted: string }>(`/api/drafts?dept=${encodeURIComponent(deptId)}`, { method: 'DELETE', token }),
-  codes: (token: string) => call<{ codes: IssuedCodeView[] }>('/api/codes', { token }),
-  issueCode: (token: string, label: string, depts: string[]) =>
-    call<{ code: string; entry: IssuedCodeView }>('/api/codes', { method: 'POST', token, body: JSON.stringify({ label, depts }) }),
-  revokeCode: (token: string, id: string) =>
-    call<{ deleted: string }>(`/api/codes?id=${encodeURIComponent(id)}`, { method: 'DELETE', token }),
-  publish: (token: string, deptIds: string[], meta?: { academicYear: string; title: string; publisher: string }) =>
-    call<{ published: string[] }>('/api/publish', { method: 'POST', token, body: JSON.stringify({ deptIds, meta }) }),
+  /** 학과들을 공개본에 한 번에 반영 (본부 전용) */
+  publish: (token: string, departments: Department[], meta: { academicYear: string; title: string; publisher: string }, record: PublishRecord) =>
+    call<{ entry: PublishLogEntry }>('/api/publish', { method: 'POST', token, body: JSON.stringify({ departments, meta, record }) }),
+  history: (token: string) => call<{ entries: PublishLogEntry[] }>('/api/history', { token }),
 }

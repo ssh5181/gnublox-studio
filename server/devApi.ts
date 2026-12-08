@@ -1,7 +1,7 @@
 /**
  * 개발 서버·미리보기 서버에서 /api/* 를 처리하는 Vite 플러그인.
  * 운영에서는 같은 처리 함수를 Vercel Functions(api/*.ts)가 실행한다.
- * 개발용 저장소는 .data/ 폴더이고, 입력코드는 ADMIN-DEV / DEPT-DEV 이다 (EDITOR_CODES가 없을 때).
+ * 개발용 저장소는 .data/ 폴더이고, 본부 입력코드는 ADMIN-DEV 이다 (EDITOR_CODES가 없을 때).
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin, ViteDevServer } from 'vite'
@@ -10,9 +10,8 @@ import type { Route } from './handlers.js'
 const ROUTES: Record<string, Route> = {
   '/api/editor/login': 'login',
   '/api/curriculum': 'curriculum',
-  '/api/drafts': 'drafts',
   '/api/publish': 'publish',
-  '/api/codes': 'codes',
+  '/api/history': 'history',
 }
 
 type Load = () => Promise<{ handle: typeof import('./handlers.js').handle; contextFromEnv: typeof import('./env.js').contextFromEnv }>

@@ -2,8 +2,8 @@
  * 저장소: 운영(Vercel)은 Vercel Blob(비공개), 개발·테스트는 로컬 파일 또는 메모리.
  * 키 구조
  *   published/curriculum.json   공개 중인 교육과정
- *   drafts/<학과ID>.json        검토 대기 초안
- *   history/<시각>.json         공개 이력 (공개 직전 스냅숏)
+ *   history/log.json            반영 이력 목록 (누가·언제·공문 번호·바뀐 학과)
+ *   history/<시각>.json         반영 직전 공개본 스냅숏
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'

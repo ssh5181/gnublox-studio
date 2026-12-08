@@ -40,7 +40,7 @@ export function EditorLoginDialog({ onClose }: { onClose: () => void }) {
       <form onSubmit={submit} className="p-6">
         <h2 id="editor-login-title" className="text-lg font-extrabold">입력자모드</h2>
         <p className="mt-1 text-sm leading-relaxed text-ui-ink-muted">
-          교육혁신처 또는 학과 담당자에게 받은 입력코드를 넣으세요. 학과 코드는 담당 학과만 수정·제출할 수 있습니다.
+          교육혁신처(본부) 담당자용입니다. 학과 신청서식은 공문으로 접수해 본부가 일괄 반영합니다.
         </p>
         <label className="mt-4 block text-sm font-semibold" htmlFor="editor-code">
           입력코드
@@ -52,7 +52,7 @@ export function EditorLoginDialog({ onClose }: { onClose: () => void }) {
           spellCheck={false}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="예: GX7K-M3PQ-W9TD"
+          placeholder="본부 입력코드"
           className="mt-1 w-full rounded-lg border border-ui-line bg-ui-bg px-3 py-2 font-mono text-base tracking-wider outline-none focus:border-gnu-blue focus:ring-2 focus:ring-gnu-blue/25"
         />
         {error && (
