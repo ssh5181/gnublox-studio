@@ -9,7 +9,7 @@ import { BlobStore, FileStore, MemoryStore, type Store } from './store.js'
 const fallback = fallbackJson as unknown as CurriculumData
 
 /** 개발 서버 전용 입력코드 (운영에서는 절대 쓰이지 않는다) */
-export const DEV_CODES = { admin: 'ADMIN-DEV', dept: 'DEPT-DEV' }
+export const DEV_CODES = { admin: 'ADMIN-DEV' }
 
 let cached: Ctx | undefined
 
@@ -32,10 +32,7 @@ export function contextFromEnv(env: Record<string, string | undefined> = process
     problems.push('EDITOR_ADMIN_CODE는 8자 이상이어야 합니다.')
   }
   if (codes.length === 0 && isDev) {
-    codes = [
-      { codeHash: hashCode(DEV_CODES.admin), role: 'admin', label: '교육혁신처(개발)' },
-      { codeHash: hashCode(DEV_CODES.dept), role: 'dept', label: '영어영문학부(개발)', depts: ['인문대학__영어영문학부_영어전공'] },
-    ]
+    codes = [{ codeHash: hashCode(DEV_CODES.admin), role: 'admin', label: '교육혁신처(개발)' }]
   }
 
   // 서명 키: EDITOR_SECRET이 있으면 그것을, 없으면 서버 전용 비밀값인 Blob 토큰에서 파생한다

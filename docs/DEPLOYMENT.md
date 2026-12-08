@@ -11,7 +11,7 @@ Vercel Functions(`api/`)와 Vercel Blob 저장소가 맡습니다. 운영 방법
 | --- | --- |
 | `npm run build` | 빌드. 직후 `scripts/verify-public-build.mjs`가 입력 화면·엑셀 파서가 학생 화면 첫 묶음에 섞이지 않았는지 검사한다 |
 | `npm run dev` | 개발 서버 (API 포함, 개발용 입력코드·로컬 저장소) |
-| `npm run editor:code` | 입력코드 발급 |
+| `npm run editor:code` | (선택) 본부 담당자별 입력코드 발급 |
 
 ## 공개 사이트
 
@@ -31,8 +31,8 @@ Vercel Functions(`api/`)와 Vercel Blob 저장소가 맡습니다. 운영 방법
 
 ## 교육과정 데이터 갱신
 
-입력자모드로 합니다: 학과가 공개본 엑셀을 받아 고쳐 올리고(검토 요청), 본부가 승인하면 공개 화면에 바로 반영됩니다.
-자세한 흐름과 입력코드 발급은 [EDITOR_MODE.md](EDITOR_MODE.md)를 보세요.
+입력자모드(본부 전용)로 합니다: 공문으로 접수한 학과 신청서식을 한꺼번에 올려 검증·수정하고, 한 번에 공개 반영합니다.
+자세한 흐름과 입력코드 설정은 [EDITOR_MODE.md](EDITOR_MODE.md)를 보세요.
 
 저장소의 `src/data/published-curriculum.json`은 서버 저장본이 없을 때 쓰는 **기본값**입니다. 학년도를 새로 시작할 때처럼
 기본값을 바꾸고 싶으면 입력 화면의 `배포 JSON 내보내기`로 받은 파일로 교체해 PR을 올리면 됩니다.

@@ -14,7 +14,8 @@ interface Stored {
 function readStored(): Stored | null {
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Stored | null
-    return v && v.session.exp > Date.now() ? v : null
+    // 예전 학과 코드 세션은 버린다 (입력자모드는 본부 전용)
+    return v && v.session.role === 'admin' && v.session.exp > Date.now() ? v : null
   } catch {
     return null
   }
@@ -42,7 +43,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       openLogin: () => setLoginOpen(true),
       login,
       logout,
-      canEdit: (deptId) => !!stored && (stored.session.role === 'admin' || stored.session.depts.includes(deptId)),
+      canEdit: () => !!stored,
     }),
     [stored, login, logout],
   )

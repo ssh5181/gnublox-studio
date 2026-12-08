@@ -24,7 +24,7 @@ export function AppHeader() {
               <NavLink to="/studio" className={link}>입력</NavLink>
               <span
                 className="ml-1 hidden items-center gap-1 rounded-full bg-gnu-gold/15 px-2.5 py-1 text-xs font-bold text-gnu-gold md:inline-flex"
-                title={`${session.role === 'admin' ? '본부' : '학과'} 입력코드로 들어왔습니다`}
+                title="본부 입력코드로 들어왔습니다"
               >
                 <LockIcon className="h-3.5 w-3.5" />
                 입력자모드 · {session.label}

@@ -12,7 +12,7 @@ export function EditorGate({ children }: { children: ReactNode }) {
       </div>
       <h1 className="mt-4 text-xl font-extrabold">입력자모드에서 쓰는 화면입니다</h1>
       <p className="mt-2 text-sm leading-relaxed text-ui-ink-muted">
-        교육혁신처와 학과 담당자가 GNUBLOX 편성표를 올리고, 검토 요청과 공개 반영을 하는 곳입니다. 입력코드를 넣으면 시작할 수 있습니다.
+        교육혁신처가 공문으로 접수한 학과 신청서식을 한꺼번에 올려 검증하고, 공개 화면에 반영하는 곳입니다. 본부 입력코드를 넣으면 시작할 수 있습니다.
       </p>
       <button type="button" onClick={openLogin} className="mt-6 rounded-lg bg-gnu-blue px-4 py-2 text-sm font-bold text-white hover:brightness-110">
         입력코드 넣기

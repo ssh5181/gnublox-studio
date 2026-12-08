@@ -1,22 +1,21 @@
 /**
- * 입력자모드 API. Vercel Functions(api/*.ts)와 개발 서버(vite 미들웨어)가 같은 처리 함수를 쓴다.
+ * 입력자모드 API (본부 전용). Vercel Functions(api/*.ts)와 개발 서버(vite 미들웨어)가 같은 처리 함수를 쓴다.
  *
- *   POST   /api/editor/login   { code }                     → { token, session }
- *   GET    /api/curriculum                                   → 공개 중인 교육과정 (저장본이 없으면 내장 JSON)
- *   GET    /api/drafts                                       → 내가 볼 수 있는 초안 목록 (본부: 전체, 학과: 담당 학과)
- *   PUT    /api/drafts         { departments, note, ... }   → 초안 저장 (담당 학과만)
- *   DELETE /api/drafts?dept=ID                               → 초안 삭제 (본부 또는 담당 학과)
- *   POST   /api/publish        { deptIds, meta? }           → 초안을 공개본에 반영 (본부만)
- *   GET    /api/codes                                       → 학과 입력코드 목록 (본부만, 코드 원문 없음)
- *   POST   /api/codes          { label, depts }             → 학과 입력코드 발급 (본부만, 원문은 이때 한 번만 돌려준다)
- *   DELETE /api/codes?id=ID                                 → 학과 입력코드 폐기 (본부만)
+ *   POST /api/editor/login   { code }                                → { token, session }
+ *   GET  /api/curriculum                                              → 공개 중인 교육과정 (저장본이 없으면 내장 JSON)
+ *   POST /api/publish        { departments, meta?, record }          → 학과들을 공개본에 한 번에 반영하고 이력을 남긴다
+ *   GET  /api/history                                                 → 반영 이력 (최신순)
+ *
+ * 학과 신청서식은 공문으로 본부에 접수되므로, 학과 입력코드·초안·승인 단계는 두지 않는다.
+ * 본부가 여러 파일을 브라우저에서 한꺼번에 검증·수정한 뒤 정리된 데이터만 보낸다.
  */
 import type { CurriculumData, Department } from '../src/types/curriculum.js'
-import { canEditDept, generateCode, hashCode, matchCode, SESSION_TTL_MS, signSession, verifyToken, type EditorCodeEntry, type EditorSession } from './auth.js'
+import { describeDiff, diffDepartment } from '../src/utils/deptDiff.js'
+import { matchCode, SESSION_TTL_MS, signSession, verifyToken, type EditorCodeEntry, type EditorSession } from './auth.js'
 import { checkDepartmentShape, mergeDepartments, stripDiagnostics } from './curriculum.js'
 import type { Store } from './store.js'
 
-export type Route = 'login' | 'curriculum' | 'drafts' | 'publish' | 'codes'
+export type Route = 'login' | 'curriculum' | 'publish' | 'history'
 
 export interface Ctx {
   store: Store
@@ -29,37 +28,40 @@ export interface Ctx {
   configError?: string
 }
 
-export interface DraftRecord {
-  department: Department
-  submittedBy: string
-  submittedRole: EditorSession['role']
-  submittedAt: string
-  note: string
-  sourceName?: string
-  warnings?: number
+/** 반영 이력 한 건 */
+export interface PublishLogEntry {
+  id: string
+  /** 반영 시각 (ISO) */
+  at: string
+  /** 반영한 담당자 (화면에서 적은 이름, 없으면 입력코드 이름) */
+  by: string
+  /** 로그인한 입력코드 이름 */
+  account: string
+  /** 공문 접수번호 (선택) */
+  receiptNo?: string
+  /** 공문 접수일 YYYY-MM-DD (선택) */
+  receiptDate?: string
+  note?: string
+  departments: { id: string; name: string; college: string; change: string }[]
+  /** 반영 직전 공개본 스냅숏 위치 */
+  snapshotKey: string
 }
 
 export const PUBLISHED_KEY = 'published/curriculum.json'
-export const CODES_KEY = 'codes/registry.json'
-
-/** 본부가 입력 화면에서 발급한 학과 입력코드 (해시만 저장) */
-export interface IssuedCode extends EditorCodeEntry {
-  id: string
-  createdAt: string
-  createdBy: string
-}
-
-const issuedCodes = async (ctx: Ctx) => (await ctx.store.getJson<IssuedCode[]>(CODES_KEY).catch(() => null)) ?? []
-const draftKey = (deptId: string) => `drafts/${deptId}.json`
-const MAX_BODY = 2 * 1024 * 1024
+export const HISTORY_LOG_KEY = 'history/log.json'
+const MAX_LOG = 1000
+const MAX_DEPTS = 400
+/** Vercel Functions 요청 본문 한도(4.5MB)보다 조금 작게 */
+const MAX_BODY = 4 * 1024 * 1024
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store', ...headers } })
 const fail = (status: number, message: string) => json(status, { error: message })
+const clip = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined)
 
 async function readBody<T>(req: Request): Promise<T | Response> {
   const text = await req.text()
-  if (text.length > MAX_BODY) return fail(413, '보낸 데이터가 너무 큽니다.')
+  if (text.length > MAX_BODY) return fail(413, '보낸 데이터가 너무 큽니다. 학과를 나눠서 반영해 주세요.')
   try {
     return JSON.parse(text) as T
   } catch {
@@ -84,9 +86,8 @@ async function login(req: Request, ctx: Ctx) {
   if (f && f.count >= 10 && f.until > now) return fail(429, '입력코드를 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.')
   const body = await readBody<{ code?: string }>(req)
   if (body instanceof Response) return body
-  const all = [...ctx.codes, ...(await issuedCodes(ctx))]
-  if (all.length === 0) return fail(503, '입력코드가 아직 설정되지 않았습니다. 관리자에게 문의해 주세요.')
-  const entry = matchCode(all, String(body.code ?? ''))
+  if (ctx.codes.length === 0) return fail(503, '입력코드가 아직 설정되지 않았습니다. 관리자에게 문의해 주세요.')
+  const entry = matchCode(ctx.codes, String(body.code ?? ''))
   if (!entry) {
     const next = { count: (f && f.until > now ? f.count : 0) + 1, until: now + 10 * 60 * 1000 }
     failures.set(ip, next)
@@ -94,7 +95,7 @@ async function login(req: Request, ctx: Ctx) {
     return fail(401, '입력코드가 맞지 않습니다.')
   }
   failures.delete(ip)
-  const session: EditorSession = { role: entry.role, label: entry.label, depts: entry.depts ?? [], exp: now + SESSION_TTL_MS }
+  const session: EditorSession = { role: 'admin', label: entry.label, exp: now + SESSION_TTL_MS }
   return json(200, { token: signSession(session, ctx.secret), session })
 }
 
@@ -109,133 +110,73 @@ async function curriculum(req: Request, ctx: Ctx) {
   })
 }
 
-async function drafts(req: Request, ctx: Ctx) {
-  const session = sessionOf(req, ctx)
-  if (!session) return fail(401, '입력자모드에 다시 들어와 주세요.')
-  const url = new URL(req.url)
-
-  if (req.method === 'GET') {
-    const keys = await ctx.store.list('drafts/')
-    const records = (await Promise.all(keys.map((k) => ctx.store.getJson<DraftRecord>(k)))).filter(
-      (r): r is DraftRecord => !!r && canEditDept(session, r.department.id),
-    )
-    return json(200, { drafts: records })
-  }
-
-  if (ctx.configError) return fail(503, ctx.configError)
-
-  if (req.method === 'PUT') {
-    const body = await readBody<{ departments?: unknown[]; note?: string; sourceName?: string; warnings?: number }>(req)
-    if (body instanceof Response) return body
-    const list = Array.isArray(body.departments) ? body.departments : []
-    if (list.length === 0) return fail(400, '저장할 학과가 없습니다.')
-    for (const d of list) {
-      const problem = checkDepartmentShape(d)
-      if (problem) return fail(400, problem)
-      if (!canEditDept(session, (d as Department).id)) return fail(403, `${(d as Department).name}은(는) 이 입력코드로 수정할 수 없습니다.`)
-    }
-    const at = (ctx.now?.() ?? new Date()).toISOString()
-    const saved: string[] = []
-    for (const d of list as Department[]) {
-      const record: DraftRecord = {
-        department: stripDiagnostics(d),
-        submittedBy: session.label,
-        submittedRole: session.role,
-        submittedAt: at,
-        note: String(body.note ?? '').slice(0, 1000),
-        sourceName: body.sourceName ? String(body.sourceName).slice(0, 200) : undefined,
-        warnings: typeof body.warnings === 'number' ? body.warnings : undefined,
-      }
-      await ctx.store.putJson(draftKey(d.id), record)
-      saved.push(d.id)
-    }
-    return json(200, { saved })
-  }
-
-  if (req.method === 'DELETE') {
-    const id = url.searchParams.get('dept') ?? ''
-    if (!id || !canEditDept(session, id)) return fail(403, '이 초안을 삭제할 수 없습니다.')
-    await ctx.store.del(draftKey(id))
-    return json(200, { deleted: id })
-  }
-
-  return fail(405, '지원하지 않는 요청입니다.')
+interface PublishBody {
+  departments?: unknown[]
+  meta?: { academicYear?: string; title?: string; publisher?: string }
+  record?: { by?: string; receiptNo?: string; receiptDate?: string; note?: string }
 }
 
 async function publish(req: Request, ctx: Ctx) {
   if (req.method !== 'POST') return fail(405, 'POST만 지원합니다.')
   const session = sessionOf(req, ctx)
   if (!session) return fail(401, '입력자모드에 다시 들어와 주세요.')
-  if (session.role !== 'admin') return fail(403, '공개 반영은 본부 입력코드로만 할 수 있습니다.')
   if (ctx.configError) return fail(503, ctx.configError)
-  const body = await readBody<{ deptIds?: string[]; meta?: { academicYear?: string; title?: string; publisher?: string } }>(req)
+  const body = await readBody<PublishBody>(req)
   if (body instanceof Response) return body
-  const ids = Array.isArray(body.deptIds) ? body.deptIds.map(String) : []
-  if (ids.length === 0) return fail(400, '공개할 학과를 고르세요.')
-  const records: DraftRecord[] = []
-  for (const id of ids) {
-    const r = await ctx.store.getJson<DraftRecord>(draftKey(id))
-    if (!r) return fail(404, `초안이 없습니다: ${id}`)
-    records.push(r)
+  const list = Array.isArray(body.departments) ? body.departments : []
+  if (list.length === 0) return fail(400, '공개할 학과를 고르세요.')
+  if (list.length > MAX_DEPTS) return fail(400, `한 번에 ${MAX_DEPTS}개 학과까지 반영할 수 있습니다.`)
+  const seen = new Set<string>()
+  for (const d of list) {
+    const problem = checkDepartmentShape(d)
+    if (problem) return fail(400, problem)
+    const id = (d as Department).id
+    if (seen.has(id)) return fail(400, `같은 학과가 두 번 들어 있습니다: ${(d as Department).name}`)
+    seen.add(id)
   }
+  const receiptDate = clip(body.record?.receiptDate, 10)
+  if (receiptDate && !/^\d{4}-\d{2}-\d{2}$/.test(receiptDate)) return fail(400, '공문 접수일은 YYYY-MM-DD 형식이어야 합니다.')
+
+  const departments = (list as Department[]).map(stripDiagnostics)
   const now = ctx.now?.() ?? new Date()
   const current = (await ctx.store.getJson<CurriculumData>(PUBLISHED_KEY)) ?? ctx.fallback
+  const before = new Map(current.colleges.flatMap((c) => c.departments.map((d) => [d.id, d] as const)))
   const meta = body.meta
-    ? {
-        academicYear: body.meta.academicYear?.slice(0, 50),
-        title: body.meta.title?.slice(0, 100),
-        publisher: body.meta.publisher?.slice(0, 100),
-      }
+    ? { academicYear: clip(body.meta.academicYear, 50), title: clip(body.meta.title, 100), publisher: clip(body.meta.publisher, 100) }
     : {}
-  const next = mergeDepartments(current, records.map((r) => r.department), meta, now)
-  await ctx.store.putJson(`history/${now.toISOString().replace(/[:.]/g, '-')}.json`, {
-    publishedBy: session.label,
-    deptIds: ids,
-    previous: current,
-  })
+  const next = mergeDepartments(current, departments, meta, now)
+
+  const stamp = now.toISOString().replace(/[:.]/g, '-')
+  const entry: PublishLogEntry = {
+    id: stamp,
+    at: now.toISOString(),
+    by: clip(body.record?.by, 50) ?? session.label,
+    account: session.label,
+    receiptNo: clip(body.record?.receiptNo, 100),
+    receiptDate,
+    note: clip(body.record?.note, 1000),
+    departments: departments.map((d) => ({
+      id: d.id,
+      name: d.name,
+      college: d.college,
+      change: describeDiff(diffDepartment(before.get(d.id), d)),
+    })),
+    snapshotKey: `history/${stamp}.json`,
+  }
+  // 반영 직전 공개본을 먼저 보관하고, 공개본을 바꾼 뒤 이력 목록에 적는다
+  await ctx.store.putJson(entry.snapshotKey, { entry, previous: current })
   await ctx.store.putJson(PUBLISHED_KEY, next)
-  for (const id of ids) await ctx.store.del(draftKey(id))
-  return json(200, { published: ids, meta: next.meta })
+  const log = (await ctx.store.getJson<PublishLogEntry[]>(HISTORY_LOG_KEY).catch(() => null)) ?? []
+  await ctx.store.putJson(HISTORY_LOG_KEY, [entry, ...log].slice(0, MAX_LOG))
+  return json(200, { entry, meta: next.meta })
 }
 
-async function codes(req: Request, ctx: Ctx) {
+async function history(req: Request, ctx: Ctx) {
+  if (req.method !== 'GET') return fail(405, 'GET만 지원합니다.')
   const session = sessionOf(req, ctx)
   if (!session) return fail(401, '입력자모드에 다시 들어와 주세요.')
-  if (session.role !== 'admin') return fail(403, '입력코드 관리는 본부 입력코드로만 할 수 있습니다.')
-  const list = await issuedCodes(ctx)
-  const view = (c: IssuedCode) => ({ id: c.id, label: c.label, depts: c.depts ?? [], createdAt: c.createdAt, createdBy: c.createdBy })
-
-  if (req.method === 'GET') return json(200, { codes: list.map(view) })
-  if (ctx.configError) return fail(503, ctx.configError)
-
-  if (req.method === 'POST') {
-    const body = await readBody<{ label?: string; depts?: string[] }>(req)
-    if (body instanceof Response) return body
-    const label = String(body.label ?? '').trim().slice(0, 50)
-    const depts = Array.isArray(body.depts) ? [...new Set(body.depts.map(String))].slice(0, 20) : []
-    if (!label || depts.length === 0) return fail(400, '이름과 담당 학과를 정해 주세요.')
-    if (list.length >= 500) return fail(400, '입력코드가 너무 많습니다. 쓰지 않는 코드를 먼저 폐기해 주세요.')
-    const code = generateCode()
-    const entry: IssuedCode = {
-      id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-      codeHash: hashCode(code),
-      role: 'dept',
-      label,
-      depts,
-      createdAt: (ctx.now?.() ?? new Date()).toISOString(),
-      createdBy: session.label,
-    }
-    await ctx.store.putJson(CODES_KEY, [...list, entry])
-    return json(200, { code, entry: view(entry) })
-  }
-
-  if (req.method === 'DELETE') {
-    const id = new URL(req.url).searchParams.get('id') ?? ''
-    if (!list.some((c) => c.id === id)) return fail(404, '입력코드를 찾지 못했습니다.')
-    await ctx.store.putJson(CODES_KEY, list.filter((c) => c.id !== id))
-    return json(200, { deleted: id })
-  }
-  return fail(405, '지원하지 않는 요청입니다.')
+  const log = (await ctx.store.getJson<PublishLogEntry[]>(HISTORY_LOG_KEY).catch(() => null)) ?? []
+  return json(200, { entries: log })
 }
 
 export async function handle(route: Route, req: Request, ctx: Ctx): Promise<Response> {
@@ -245,8 +186,7 @@ export async function handle(route: Route, req: Request, ctx: Ctx): Promise<Resp
       if (ctx.configError) return fail(503, ctx.configError)
       return await login(req, ctx)
     }
-    if (route === 'drafts') return await drafts(req, ctx)
-    if (route === 'codes') return await codes(req, ctx)
+    if (route === 'history') return await history(req, ctx)
     return await publish(req, ctx)
   } catch (e) {
     console.error(e)
