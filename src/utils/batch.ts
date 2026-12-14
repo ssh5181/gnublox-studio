@@ -155,8 +155,8 @@ export function duplicateRow(parsed: ParseResult, rowNumber: number): ParseResul
 /** 공개 중인 학과를 편집용 행으로 바꾼다 (공개본을 불러와 바로 고칠 때) */
 export function departmentToParsed(dept: Department): ParseResult {
   const rows = departmentsToRows([dept]).map((r, i) => ({
-    // 표준 양식처럼 1행 제목, 2행 헤더, 3행부터 데이터
-    rowNumber: i + 3,
+    // 내려받는 표준 양식처럼 1행 제목, 2행 힌트, 3행 헤더, 4행부터 데이터
+    rowNumber: i + 4,
     values: Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v)])) as RawRow['values'],
   }))
   return { rows, sheetName: '공개본', columns: Object.keys(rows[0]?.values ?? {}) as ColumnKey[], missingColumns: [] }

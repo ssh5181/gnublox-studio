@@ -82,7 +82,7 @@ export function BatchUploader({ onFiles, onSample, onLoadPublished, publishedDep
               빈 양식 받기
             </button>
           </div>
-          <p className="text-xs text-ui-ink-muted">빈 양식이나 현재 공개본을 학과에 보낼 때, 또는 공문 없이 오탈자만 고칠 때 씁니다.</p>
+          <p className="text-xs text-ui-ink-muted">빈 양식이나 현재 공개본을 학과에 보낼 때, 또는 공문 없이 오탈자만 고칠 때 씁니다. 받은 파일에는 작성안내·작성예시 시트가 함께 들어 있습니다.</p>
           {publishedDepts.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
               <select
