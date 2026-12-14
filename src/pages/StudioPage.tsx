@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { BatchResults } from '../components/editor/BatchResults'
 import { BatchUploader } from '../components/editor/BatchUploader'
 import { PublishHistory } from '../components/editor/PublishHistory'
@@ -214,6 +214,13 @@ export default function StudioPage() {
         <div className="flex flex-wrap items-end gap-2">
           <h1 className="text-2xl font-extrabold">GNUBLOX 입력 · 교육혁신처</h1>
           <p className="pb-1 text-sm text-ui-ink-muted">신청서식 일괄 업로드 → 학과별 검증·바로 수정 → 미리보기 → 한 번에 공개 반영</p>
+          <Link
+            to="/"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-ui-line px-3 py-1.5 text-sm font-semibold text-ui-ink hover:border-gnu-blue hover:text-gnu-blue"
+            title="학생용 가이드 화면으로 이동합니다. 입력자모드와 작업 중인 파일은 그대로 남습니다."
+          >
+            <span aria-hidden>←</span> 가이드 화면으로
+          </Link>
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
