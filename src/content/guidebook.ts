@@ -4,10 +4,26 @@
  * ※ 아래 FAQ 답변은 PRD를 바탕으로 한 초안이며, 인증·혜택 세부는 학사 규정 확정 후 수정이 필요하다.
  */
 
-export const GUIDEBOOK_EN_TITLE = 'GNUBLOX Curriculum Guidebook'
 export const GUIDEBOOK_EN_SUBTITLE = 'GNU Block based Learning Organization for X'
 
+/** 표지 */
+export const COVER = {
+  subtitle: '나만의 진로 블록을 조립하는 안내서',
+  tagline: '나의 진로(X)에 맞춰 전공 블록을 조립하는',
+  taglineStrong: '모듈형 전공교육과정',
+  careers: [
+    { career: '연구' as const, en: 'Research', note: '연구자 진로' },
+    { career: '취업' as const, en: 'Career', note: '산업 현장 진로' },
+    { career: '창업' as const, en: 'Startup', note: '창업 진로' },
+  ],
+  /** 재원 표기 (국립대학육성사업 로고 옆) */
+  funding: '본 교육과정은 국립대학육성사업 지원으로 운영됩니다.',
+}
+
 export const INTRO = {
+  question: 'GNUBLOX가 뭐예요?',
+  /** lead 안에서 형광펜으로 강조할 구절 */
+  highlight: '9~15학점 단위의 모듈형 전공교육과정',
   lead:
     'GNUBLOX(GNU Block based Learning Organization for X)는 전공 교과목을 진로 목표(X)에 맞춰 블록처럼 묶은 9~15학점 단위의 모듈형 전공교육과정입니다. 학생은 관심 진로에 맞는 모듈을 골라 조립하듯 이수하고, 모듈을 마치면 해당 역량을 인증받습니다.',
   points: [

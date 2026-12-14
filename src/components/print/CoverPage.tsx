@@ -1,46 +1,93 @@
 import { GNULogo } from '../common/GNULogo'
-import { GUIDEBOOK_EN_SUBTITLE, GUIDEBOOK_EN_TITLE } from '../../content/guidebook'
+import { COVER, GUIDEBOOK_EN_SUBTITLE } from '../../content/guidebook'
+import { IsoBrick } from './IsoBrick'
+import { isoPoint } from './isoGeometry'
+import { CareerIcon } from './PrintIcons'
+import { CAREER_HEX, CAREER_RING_ON_FILL } from './printColors'
 import type { PrintMeta } from './printTypes'
 
-/** p.1 표지: 여백 없는 A4 전면(named page `cover`), GNU Blue 기하 블록 */
+/** 표지 블록 3단 (아래부터 흰색 4×2 · 틸 3×2 · 골드 2×2) */
+const UNIT = 15
+const OX = 132
+const OY = 142
+const H = 1.2
+
+function CoverArt() {
+  const shadow = [
+    [0, 0],
+    [4, 0],
+    [4, 2],
+    [0, 2],
+  ].map(([x, y]) => isoPoint(OX + 3, OY + 4, UNIT, x, y, 0))
+  const [tealX, tealY] = isoPoint(OX, OY, UNIT, 0.5, 0, 0)
+  const [goldX, goldY] = isoPoint(OX, OY, UNIT, 1.2, 0, 0)
+  return (
+    <svg className="p-cover__art" viewBox="0 0 210 200" aria-hidden>
+      {/* 대학 엠블럼 워터마크: 투명도 대신 배경보다 조금 밝은 단색 (PDF·미리캔버스 호환) */}
+      <image href="/assets/gnu-emblem-a-watermark.svg" x="118" y="-22" width="124" height="124" />
+      <polygon points="210,112 210,200 70,200" fill="#0A9AD4" />
+      <polygon points={shadow.map(([a, b]) => `${a},${b}`).join(' ')} fill="#0083B8" />
+      <IsoBrick ox={OX} oy={OY} unit={UNIT} length={4} width={2} height={H} colors={{ top: '#FFFFFF', left: '#DCEEF7', right: '#B5DCEF', stud: '#C9E5F3' }} />
+      <IsoBrick ox={tealX} oy={tealY} unit={UNIT} length={3} width={2} height={H} z0={H} colors={{ top: '#3FB3A9', left: '#0D9488', right: '#0A776D', stud: '#0B8378' }} />
+      <IsoBrick ox={goldX} oy={goldY} unit={UNIT} length={2} width={2} height={H} z0={2 * H} colors={{ top: '#D6C8A2', left: '#B3A177', right: '#97865B', stud: '#A8966A' }} />
+    </svg>
+  )
+}
+
+/** "GNUBLOX 교육과정 가이드북" → 첫 단어 다음에서 줄바꿈 */
+function splitTitle(title: string) {
+  const i = title.indexOf(' ')
+  return i > 0 ? [title.slice(0, i), title.slice(i + 1)] : [title]
+}
+
+/** p.1 표지: 여백 없는 A4 전면(named page `cover`) */
 export function CoverPage({ meta }: { meta: PrintMeta }) {
+  const lines = splitTitle(meta.title)
   return (
     <section className="print-page p-cover">
       <div className="p-cover__band">
-        <svg className="p-cover__blocks" viewBox="0 0 210 150" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          {/* 모듈(블록) 조립을 상징하는 기하 패턴 */}
-          <rect x="132" y="18" width="30" height="30" rx="2" fill="#fff" opacity="0.16" />
-          <rect x="166" y="18" width="30" height="30" rx="2" fill="#fff" opacity="0.28" />
-          <rect x="166" y="52" width="30" height="30" rx="2" fill="#fff" opacity="0.12" />
-          <rect x="132" y="52" width="30" height="30" rx="2" fill="#B3A177" opacity="0.9" />
-          <rect x="98" y="52" width="30" height="30" rx="2" fill="#fff" opacity="0.08" />
-          <rect x="132" y="86" width="30" height="30" rx="2" fill="#0D9488" opacity="0.85" />
-          <rect x="166" y="86" width="30" height="30" rx="2" fill="#fff" opacity="0.2" />
-          <rect x="166" y="120" width="30" height="30" rx="2" fill="#fff" opacity="0.1" />
-        </svg>
-        <GNULogo variant="emblem-a" tone="white" className="p-cover__watermark" />
+        <CoverArt />
         <div className="p-cover__titles">
           <div className="p-cover__year">{meta.academicYear}</div>
-          <h1 className="p-cover__title">{meta.title}</h1>
-          <div className="p-cover__en">{GUIDEBOOK_EN_TITLE}</div>
-          <div className="p-cover__en-sub">{GUIDEBOOK_EN_SUBTITLE}</div>
+          <h1 className="p-cover__title">
+            {lines.map((l, i) => (
+              <span key={i}>{l}</span>
+            ))}
+          </h1>
+          <div className="p-cover__sub">{COVER.subtitle}</div>
+          <div className="p-cover__en">{GUIDEBOOK_EN_SUBTITLE}</div>
         </div>
       </div>
+
       <div className="p-cover__body">
         <p className="p-cover__tagline">
-          나의 진로(X)에 맞춰 전공 블록을 조립하는
+          {COVER.tagline}
           <br />
-          <b>모듈형 전공교육과정</b>
+          <b>{COVER.taglineStrong}</b>
         </p>
-        <ul className="p-cover__tracks">
-          <li style={{ borderColor: '#009EDB' }}><b style={{ color: '#009EDB' }}>연구</b>Research</li>
-          <li style={{ borderColor: '#0D9488' }}><b style={{ color: '#0D9488' }}>취업</b>Career</li>
-          <li style={{ borderColor: '#B3A177' }}><b style={{ color: '#B3A177' }}>창업</b>Startup</li>
+        <ul className="p-cover__careers">
+          {COVER.careers.map((c) => (
+            <li key={c.career} style={{ background: CAREER_HEX[c.career] }}>
+              <CareerIcon career={c.career} ring={CAREER_RING_ON_FILL[c.career]} />
+              <div>
+                <b>{c.career}</b>
+                <span>
+                  {c.en} · {c.note}
+                </span>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
+
       <footer className="p-cover__footer">
         <GNULogo variant="signature" className="p-cover__signature" />
-        <div className="p-cover__publisher">{meta.publisher}</div>
+        <span className="p-cover__divider" aria-hidden />
+        <img className="p-cover__nudp" src="/assets/nudp-logo.svg" alt="국립대학육성사업" />
+        <div className="p-cover__publisher">
+          {meta.publisher}
+          <span>{COVER.funding}</span>
+        </div>
       </footer>
     </section>
   )
