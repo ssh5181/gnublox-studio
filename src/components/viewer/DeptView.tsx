@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useEditor } from '../../editor/editorContext'
-import type { Department } from '../../types/curriculum'
+import type { Department, Module } from '../../types/curriculum'
 import { moduleProgress } from '../../utils/viewer'
 import { CareerFilter } from './CareerFilter'
 import { CourseTooltip } from './CourseTooltip'
 import { InteractiveRoadmap } from './InteractiveRoadmap'
 import { ModuleSimulator } from './ModuleSimulator'
 import type { CareerFilterValue, CourseFocus } from './viewerTypes'
+import { JinuSay } from '../common/Jinu'
 
 interface Props {
   dept: Department
@@ -92,9 +93,6 @@ export function DeptView({ dept, selectedKeys, onSelectedChange, onPrint }: Prop
       <section className="mt-8">
         <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="text-lg font-bold">모듈 구성과 이수 시뮬레이터</h2>
-          <p className="text-sm text-ui-ink-muted">
-            들었거나 들을 과목을 체크하면 모듈별 인증 학점이 채워집니다.
-          </p>
           <div className="flex items-center gap-3 text-sm sm:ml-auto">
             <span>
               선택 <b>{selectedKeys.length}</b>과목 · <b>{selectedCredits}</b>학점 · 인증 충족{' '}
@@ -110,6 +108,9 @@ export function DeptView({ dept, selectedKeys, onSelectedChange, onPrint }: Prop
             </button>
           </div>
         </div>
+        <JinuSay pose="study" className="mb-4">
+          <SimulatorTip modules={dept.modules} selected={selected} />
+        </JinuSay>
         <ModuleSimulator modules={modules} selected={selected} onToggle={toggle} focus={focus} onFocus={setFocus} />
         <p className="mt-3 text-xs text-ui-ink-muted">
           시뮬레이터는 참고용입니다. 여러 모듈에 공통 편성된 과목(↔)은 각 모듈에 모두 반영해 계산하며, 실제 인정 여부는 학사 규정을 따릅니다.
@@ -119,5 +120,28 @@ export function DeptView({ dept, selectedKeys, onSelectedChange, onPrint }: Prop
 
       {focus?.rect && <CourseTooltip focus={focus} />}
     </div>
+  )
+}
+
+/** 지누(설명)가 시뮬레이터 결과를 한 줄로 알려 준다 */
+function SimulatorTip({ modules, selected }: { modules: Module[]; selected: ReadonlySet<string> }) {
+  const progress = modules.map((m) => ({ m, p: moduleProgress(m, selected) }))
+  const done = progress.filter((x) => x.p.certified)
+  if (selected.size === 0) return <>들었거나 들을 과목을 체크해 보세요. 모듈마다 인증 학점이 얼마나 찼는지 바로 보여 드려요.</>
+  if (done.length > 0) {
+    return (
+      <>
+        <b className="text-gnu-gold">{done.map((x) => x.m.code).join(', ')}</b> 모듈의 인증 학점을 채웠어요. 실제 인증 신청과 발급은 교육혁신처 안내를 따릅니다.
+      </>
+    )
+  }
+  const next = progress
+    .filter((x) => x.p.earned > 0)
+    .sort((a, b) => a.p.required - a.p.earned - (b.p.required - b.p.earned))[0]
+  if (!next) return <>선택한 과목이 이 학과 모듈에 아직 반영되지 않았어요. 모듈 카드에서 과목을 골라 보세요.</>
+  return (
+    <>
+      <b>{next.m.code}</b> 모듈 인증까지 <b className="text-gnu-blue">{next.p.required - next.p.earned}학점</b> 남았어요.
+    </>
   )
 }

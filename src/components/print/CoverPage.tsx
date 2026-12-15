@@ -1,5 +1,6 @@
 import { GNULogo } from '../common/GNULogo'
 import { COVER, GUIDEBOOK_EN_SUBTITLE } from '../../content/guidebook'
+import { JINU_ASPECT, JINU_SRC } from '../common/jinuAssets'
 import { IsoBrick } from './IsoBrick'
 import { isoPoint } from './isoGeometry'
 import { CareerIcon } from './PrintIcons'
@@ -11,6 +12,9 @@ const UNIT = 15
 const OX = 132
 const OY = 142
 const H = 1.2
+const JINU_W = 56
+const JINU_X = 50
+const JINU_Y = 128
 
 function CoverArt() {
   const shadow = [
@@ -29,6 +33,8 @@ function CoverArt() {
       <polygon points={shadow.map(([a, b]) => `${a},${b}`).join(' ')} fill="#0083B8" />
       <IsoBrick ox={OX} oy={OY} unit={UNIT} length={4} width={2} height={H} colors={{ top: '#FFFFFF', left: '#DCEEF7', right: '#B5DCEF', stud: '#C9E5F3' }} />
       <IsoBrick ox={tealX} oy={tealY} unit={UNIT} length={3} width={2} height={H} z0={H} colors={{ top: '#3FB3A9', left: '#0D9488', right: '#0A776D', stud: '#0B8378' }} />
+      {/* 지누(인사): 블록 탑 왼쪽에서 맞이한다 */}
+      <image href={JINU_SRC.hello} x={JINU_X} y={JINU_Y} width={JINU_W} height={JINU_W / JINU_ASPECT.hello} />
       <IsoBrick ox={goldX} oy={goldY} unit={UNIT} length={2} width={2} height={H} z0={2 * H} colors={{ top: '#D6C8A2', left: '#B3A177', right: '#97865B', stud: '#A8966A' }} />
     </svg>
   )

@@ -934,9 +934,9 @@
 
 .p-hero p {
   position: absolute;
-  top: 14mm;
-  left: 7mm;
-  width: 130mm;
+  top: 12.5mm;
+  left: 5mm;
+  width: 126mm;
   margin: 0;
   font-size: 9.4pt;
   line-height: 1.62;
@@ -953,12 +953,30 @@
   font-weight: 700;
 }
 
-.p-hero__art {
+.p-hero__jinu {
   position: absolute;
-  top: 1.5mm;
-  right: 4mm;
-  width: 43mm;
-  height: 34mm;
+  right: 5mm;
+  bottom: 1.5mm;
+  width: 40mm;
+  height: auto;
+}
+
+/* 설명 문단을 지누의 말풍선으로 */
+.p-hero p {
+  padding: 2.2mm 4mm;
+  border-radius: 3mm;
+  background: #fff;
+}
+
+.p-hero p::after {
+  position: absolute;
+  top: 50%;
+  right: -3.4mm;
+  border-width: 2mm 0 2mm 3.6mm;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  content: '';
+  transform: translateY(-50%);
 }
 
 .p-points {
@@ -1197,6 +1215,49 @@
   margin: 1.5mm 0 0 7.5mm;
   font-size: 8.6pt;
   line-height: 1.6;
+}
+
+.p-faq-jinu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5mm;
+  margin-top: 12mm;
+}
+
+.p-faq-jinu p {
+  position: relative;
+  max-width: 105mm;
+  margin: 0;
+  padding: 3.5mm 5mm;
+  border-radius: 4mm;
+  background: var(--p-tint);
+  font-size: 8.8pt;
+  line-height: 1.6;
+}
+
+.p-faq-jinu p b {
+  display: block;
+  margin-bottom: 0.8mm;
+  color: var(--p-blue);
+  font-size: 10pt;
+  font-weight: 800;
+}
+
+.p-faq-jinu p::after {
+  position: absolute;
+  top: 50%;
+  right: -3.6mm;
+  border-width: 2.2mm 0 2.2mm 3.8mm;
+  border-style: solid;
+  border-color: transparent transparent transparent var(--p-tint);
+  content: '';
+  transform: translateY(-50%);
+}
+
+.p-faq-jinu__img {
+  width: 36mm;
+  height: auto;
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,4 +1,5 @@
-import { FAQ } from '../../content/guidebook'
+import { FAQ, FAQ_CONTACT } from '../../content/guidebook'
+import { Jinu } from '../common/Jinu'
 import { CAREER_HEX, CATEGORY_HEX } from './printColors'
 import type { PrintMeta } from './printTypes'
 
@@ -47,6 +48,15 @@ export function FaqPage({ meta }: { meta: PrintMeta }) {
           </div>
         ))}
       </dl>
+
+      {/* 지누(질문·찾기): 남은 질문은 어디에 묻는지 안내한다 */}
+      <div className="p-faq-jinu avoid-break">
+        <p>
+          <b>{FAQ_CONTACT.title}</b>
+          {FAQ_CONTACT.body}
+        </p>
+        <Jinu pose="search" className="p-faq-jinu__img" />
+      </div>
     </section>
   )
 }
