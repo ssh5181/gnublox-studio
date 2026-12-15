@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { CurriculumData } from '../../types/curriculum'
 import { INTRO } from '../../content/guidebook'
 import { CareerTag } from '../common/CareerTag'
+import { Jinu } from '../common/Jinu'
 import { deptPath } from './viewerTypes'
 
 export function ViewerHome({ data }: { data: CurriculumData }) {
@@ -10,10 +11,12 @@ export function ViewerHome({ data }: { data: CurriculumData }) {
   const moduleCount = depts.reduce((s, d) => s + d.modules.length, 0)
   return (
     <div className="min-w-0">
-      <section className="rounded-2xl bg-gnu-blue p-6 text-white sm:p-8">
+      <section className="relative overflow-hidden rounded-2xl bg-gnu-blue p-6 text-white sm:p-8">
+        {/* 지누(인사): 넓은 화면에서만 오른쪽에 둔다 */}
+        <Jinu pose="hello" className="pointer-events-none absolute right-6 bottom-4 hidden h-40 w-auto md:block lg:right-10 lg:h-48" />
         <p className="text-sm font-semibold opacity-85">{meta.academicYear}</p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{meta.title}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed opacity-95">{INTRO.lead}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed opacity-95">{INTRO.lead}</p>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2">
           {[
             ['단과대학', colleges.length],

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { CAREER_TRACKS, FLEX_PROGRAMS, INTRO } from '../../content/guidebook'
+import { Jinu } from '../common/Jinu'
 import { CareerIcon, FlexIcon, PointIcon } from './PrintIcons'
 import { CAREER_HEX, CAREER_RING_ON_FILL } from './printColors'
 import type { PrintMeta } from './printTypes'
@@ -108,25 +109,6 @@ function AssemblyDiagram() {
   )
 }
 
-/** 안내 그림: 쌓인 블록과 X 말풍선 */
-function HeroArt() {
-  return (
-    <svg viewBox="0 0 50 40" className="p-hero__art" aria-hidden>
-      <g transform="translate(30 3)">
-        <rect x="0" y="0" width="16" height="11" rx="5.5" fill="#fff" />
-        <path d="M4 10.5 L3 14.5 L8 10.5Z" fill="#fff" />
-        <text x="8" y="8.3" textAnchor="middle" fontSize="7.2" fontWeight="900" fill="#FFB800">
-          X!
-        </text>
-      </g>
-      <FlatBrick x={8} y={25} w={30} h={10} fill="#43525A" />
-      <FlatBrick x={5} y={15} w={16} h={10} fill="#009EDB" />
-      <FlatBrick x={22} y={15} w={16} h={10} fill="#0D9488" />
-      <FlatBrick x={14} y={5} w={16} h={10} fill="#B3A177" />
-    </svg>
-  )
-}
-
 /** lead 문장에서 앞의 GNUBLOX와 강조 구절을 꾸민다 */
 function Lead({ text, highlight }: { text: string; highlight: string }) {
   const head = text.startsWith('GNUBLOX') ? 'GNUBLOX' : ''
@@ -166,7 +148,8 @@ export function IntroPage({ meta }: { meta: PrintMeta }) {
       <div className="p-hero">
         <div className="p-hero__q">{INTRO.question}</div>
         <Lead text={INTRO.lead} highlight={INTRO.highlight} />
-        <HeroArt />
+        {/* 지누(설명): 말풍선으로 GNUBLOX를 설명한다 */}
+        <Jinu pose="study" className="p-hero__jinu" />
       </div>
 
       <div className="p-points">
