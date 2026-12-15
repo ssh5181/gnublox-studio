@@ -49,13 +49,13 @@ export function FaqPage({ meta }: { meta: PrintMeta }) {
         ))}
       </dl>
 
-      {/* 지누(질문·찾기): 남은 질문은 어디에 묻는지 안내한다 */}
+      {/* 지누(안내·질문): 남은 질문은 어디에 묻는지 안내한다 */}
       <div className="p-faq-jinu avoid-break">
         <p>
           <b>{FAQ_CONTACT.title}</b>
           {FAQ_CONTACT.body}
         </p>
-        <Jinu pose="search" className="p-faq-jinu__img" />
+        <Jinu pose="guide" className="p-faq-jinu__img" />
       </div>
     </section>
   )

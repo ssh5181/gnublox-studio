@@ -71,7 +71,7 @@ export function ViewerNav({ data, activeDeptId, onNavigate }: Props) {
           </ul>
           {hits.length === 0 && (
             <div className="flex flex-col items-center px-2 py-5 text-center">
-              <Jinu pose="search" className="h-20 w-20 object-contain" />
+              <Jinu pose="guide" className="h-20 w-20 object-contain" />
               <p className="mt-2 text-sm font-semibold">일치하는 학과가 없습니다.</p>
               <p className="mt-1 text-xs leading-relaxed text-ui-ink-muted">학과명, 모듈명, 교과목명, 진출 분야로 찾아보세요.</p>
             </div>
