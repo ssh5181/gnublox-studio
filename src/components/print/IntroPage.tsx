@@ -103,7 +103,7 @@ function AssemblyDiagram() {
         <image href="/assets/gnu-emblem-a-white.svg" x="-8.6" y="-8.6" width="17.2" height="17.2" />
       </g>
       <text x="157" y="56" textAnchor="middle" fontSize="3.6" fill="#5F6D74">
-        디지털 배지 · 이수증
+        이수증
       </text>
     </svg>
   )
