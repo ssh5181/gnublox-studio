@@ -18,7 +18,7 @@ export function SemesterStatsTable({ stats, courseLimit, creditLimit }: Props) {
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 className="text-lg font-bold">학기별 개설 통계</h2>
         <p className="text-xs text-ui-ink-muted">
-          학과 안 중복 제거 과목 기준 · 양학기 과목은 두 학기에 모두 집계 · 병목 기준은 전필·전선 각각 {courseLimit}과목 또는 {creditLimit}학점 이상 (개설 가능, 학생 부담 확인)
+          학과 안 중복 제거 과목 기준 · 양학기 과목은 두 학기에 모두 집계 · 병목 기준은 전필 {creditLimit}학점 이상, 전선 {courseLimit}과목 또는 {creditLimit}학점 이상 (개설 가능, 학생 부담 확인)
         </p>
       </div>
       <div className="mt-3 space-y-5 overflow-x-auto">

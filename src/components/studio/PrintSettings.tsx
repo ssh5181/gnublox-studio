@@ -81,7 +81,7 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
         </label>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <label className="block text-xs text-ui-ink-muted">
-            병목 과목 수
+            병목 과목 수 (전선)
             <input type="number" min={1} className={field} value={settings.bottleneckCourseCount}
               onChange={(e) => onChange({ bottleneckCourseCount: Math.max(1, Number(e.target.value) || 1) })} />
           </label>
@@ -91,7 +91,7 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
               onChange={(e) => onChange({ bottleneckCredits: Math.max(1, Number(e.target.value) || 1) })} />
           </label>
         </div>
-        <p className="mt-1 text-xs text-ui-ink-muted">전필·전선 각각에 적용합니다. 넘어도 개설·공개는 할 수 있습니다.</p>
+        <p className="mt-1 text-xs text-ui-ink-muted">전필은 학점으로만, 전선은 과목 수나 학점으로 판단합니다. 넘어도 개설·공개는 할 수 있습니다.</p>
       </section>
 
       <section className="space-y-2">

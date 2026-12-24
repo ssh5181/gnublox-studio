@@ -86,10 +86,16 @@ describe('buildCurriculum', () => {
       const slot = buildCurriculum(rows).stats[0].bySemester.find((s) => s.label === '3-1')!
       expect(slot).toMatchObject({ courseCount: 4, credits: 12, byCategory: { 전필: { courseCount: 4, credits: 12 }, 전선: { courseCount: 0, credits: 0 } } })
       const found = bottlenecks(rows)
-      expect(found).toHaveLength(1) // 모듈 과목이 모두 전필이면 모듈 경고는 겹치므로 생략
+      expect(found).toHaveLength(1) // 모듈 과목이 모두 전필이면 모듈 경고는 생략
       expect(found[0]).toMatchObject({ severity: 'warning', semesterLabel: '3-1', overCategories: ['전필'] })
       expect(found[0].message).toMatch(/^개설 가능, 학생 부담 확인: /)
       expect(found[0].message).toContain('전필 4과목 12학점')
+    })
+
+    it('전필은 과목 수가 많아도 12학점 미만이면 경고하지 않고, 전선은 과목 수로도 경고한다', () => {
+      const light = (c: string) => inSemester(Array(5).fill(c)).map((r) => ({ ...r, values: { ...r.values, 학점: '2' } }))
+      expect(bottlenecks(light('전필'))).toEqual([])
+      expect(bottlenecks(light('전선')).filter((i) => !i.moduleCode)[0].overCategories).toEqual(['전선'])
     })
 
     it('전필과 전선을 합쳐야만 기준을 넘으면 학과 경고를 내지 않는다', () => {

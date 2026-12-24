@@ -29,7 +29,7 @@ import type {
 } from '../types/curriculum'
 
 export interface ValidatorOptions {
-  /** 학기 병목: 단일 학기 과목 수 기준. 전필·전선 각각에 적용 (이상이면 경고) */
+  /** 학기 병목: 단일 학기 과목 수 기준. 전선과 모듈에만 적용 (이상이면 경고) */
   bottleneckCourseCount: number
   /** 학기 병목: 단일 학기 학점 기준. 전필·전선 각각에 적용 (이상이면 경고) */
   bottleneckCredits: number
@@ -410,7 +410,7 @@ export function buildCurriculum(
         }
       }
       // 모듈 내 병목: 한 모듈의 과목이 한 학기에 기준 이상 몰린 경우.
-      // 몰린 과목이 모두 전필이면 위의 학과 전필 경고에 이미 들어 있으므로 다시 알리지 않는다.
+      // 몰린 과목이 모두 전필이면 모듈과 상관없이 듣는 과목이고, 전필 부담은 위에서 학점으로 판단하므로 알리지 않는다.
       for (const m of modules) {
         for (const s of computeSemesterStats(m.courses, maxYear)) {
           const { 전필: required, 전선: elective } = s.byCategory
@@ -463,14 +463,17 @@ const CATEGORY_NOTE: Record<SplitCategory, string> = {
   전선: '전선은 골라 듣는 과목이지만, 이 학기에 듣지 못하면 모듈 이수가 늦어질 수 있습니다.',
 }
 
-/** 그 학기에 과목 수나 학점 기준을 넘은 이수구분. 전필과 전선은 합치지 않고 따로 본다 */
+/**
+ * 그 학기에 기준을 넘은 이수구분. 전필과 전선은 합치지 않고 따로 본다.
+ * 전필은 1학점 과목이 많은 학과에서 과목 수만으로 걸리지 않도록 학점으로만 판단한다.
+ */
 export function overCategories(
   stat: SemesterStat,
   limits: Pick<ValidatorOptions, 'bottleneckCourseCount' | 'bottleneckCredits'>,
 ): SplitCategory[] {
   return (['전필', '전선'] as const).filter((k) => {
     const load = stat.byCategory[k]
-    return load.courseCount >= limits.bottleneckCourseCount || load.credits >= limits.bottleneckCredits
+    return load.credits >= limits.bottleneckCredits || (k === '전선' && load.courseCount >= limits.bottleneckCourseCount)
   })
 }
 
