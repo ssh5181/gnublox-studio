@@ -91,6 +91,7 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
               onChange={(e) => onChange({ bottleneckCredits: Math.max(1, Number(e.target.value) || 1) })} />
           </label>
         </div>
+        <p className="mt-1 text-xs text-ui-ink-muted">전필·전선 각각에 적용합니다. 넘어도 개설·공개는 할 수 있습니다.</p>
       </section>
 
       <section className="space-y-2">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ColumnKey, RawRow, ValidationIssue } from '../../types/curriculum'
-import { ISSUE_TYPE_LABEL, SEVERITY_LABEL } from '../../utils/issueReport'
+import { ISSUE_TYPE_LABEL, SEVERITY_LABEL, sortIssues } from '../../utils/issueReport'
 import { outline } from './styles'
 
 interface Props {
@@ -48,7 +48,7 @@ export function DeptRowEditor({ rows, issues, onCell, onDelete, onDuplicate }: P
         <p className="text-sm font-semibold text-gnu-teal">✓ 발견된 문제가 없습니다.</p>
       ) : (
         <ul className="max-h-56 divide-y divide-ui-line overflow-auto rounded-lg border border-ui-line bg-ui-bg px-3 text-sm">
-          {issues.map((i, idx) => (
+          {sortIssues(issues).map((i, idx) => (
             <li key={idx} className="flex items-start gap-2 py-1.5">
               <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${sevStyle[i.severity]}`}>{SEVERITY_LABEL[i.severity]}</span>
               <span className="shrink-0 rounded border border-ui-line px-1.5 py-0.5 text-[11px]">{ISSUE_TYPE_LABEL[i.type]}</span>

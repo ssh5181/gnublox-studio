@@ -14,6 +14,7 @@ import type {
   ColumnKey,
   Course,
   CourseCategory,
+  CourseLoad,
   CurriculumMeta,
   Department,
   DepartmentStats,
@@ -23,13 +24,14 @@ import type {
   ParseResult,
   RawRow,
   SemesterStat,
+  SplitCategory,
   ValidationIssue,
 } from '../types/curriculum'
 
 export interface ValidatorOptions {
-  /** 학기 병목: 단일 학기 과목 수 기준 (이상이면 경고) */
+  /** 학기 병목: 단일 학기 과목 수 기준. 전필·전선 각각에 적용 (이상이면 경고) */
   bottleneckCourseCount: number
-  /** 학기 병목: 단일 학기 학점 기준 (이상이면 경고) */
+  /** 학기 병목: 단일 학기 학점 기준. 전필·전선 각각에 적용 (이상이면 경고) */
   bottleneckCredits: number
   meta?: Partial<CurriculumMeta>
 }
@@ -392,25 +394,31 @@ export function buildCurriculum(
       stats.push({ departmentId: id, college: collegeName, department: d.name, bySemester })
 
       for (const s of bySemester) {
-        if (s.courseCount >= opts.bottleneckCourseCount || s.credits >= opts.bottleneckCredits) {
+        const over = overCategories(s, opts)
+        if (over.length) {
           issues.push({
             severity: 'warning',
             type: 'semester-bottleneck',
-            message: `${d.name} ${s.label}학기에 ${s.courseCount}과목 ${s.credits}학점이 몰려 있습니다.`,
+            message: `${BOTTLENECK_MEANING}: ${d.name} ${s.label}학기에 ${over
+              .map((k) => `${k} ${s.byCategory[k].courseCount}과목 ${s.byCategory[k].credits}학점이 몰려 있습니다. ${CATEGORY_NOTE[k]}`)
+              .join(' 또한 ')}`,
             college: collegeName,
             department: d.name,
             semesterLabel: s.label,
+            overCategories: over,
           })
         }
       }
-      // 모듈 내 병목: 한 모듈의 과목이 한 학기에 기준 이상 몰린 경우
+      // 모듈 내 병목: 한 모듈의 과목이 한 학기에 기준 이상 몰린 경우.
+      // 몰린 과목이 모두 전필이면 위의 학과 전필 경고에 이미 들어 있으므로 다시 알리지 않는다.
       for (const m of modules) {
         for (const s of computeSemesterStats(m.courses, maxYear)) {
-          if (s.courseCount >= opts.bottleneckCourseCount) {
+          const { 전필: required, 전선: elective } = s.byCategory
+          if (s.courseCount >= opts.bottleneckCourseCount && required.courseCount < s.courseCount) {
             issues.push({
               severity: 'warning',
               type: 'semester-bottleneck',
-              message: `모듈 ${m.code}의 과목 ${s.courseCount}개가 ${s.label}학기에 몰려 있습니다.`,
+              message: `${BOTTLENECK_MEANING}: 모듈 ${m.code}의 과목 ${s.courseCount}개(전필 ${required.courseCount}, 전선 ${elective.courseCount})가 ${s.label}학기에 몰려 있습니다. 이 학기에 다 듣지 못하면 모듈 이수가 늦어질 수 있습니다.`,
               college: collegeName,
               department: d.name,
               moduleCode: m.code,
@@ -447,6 +455,30 @@ export function buildCurriculum(
   }
 }
 
+/** 병목 경고의 뜻: 개설을 막지 않으며, 학생 부담을 확인해 달라는 요청 */
+export const BOTTLENECK_MEANING = '개설 가능, 학생 부담 확인'
+
+const CATEGORY_NOTE: Record<SplitCategory, string> = {
+  전필: '전필은 모든 학생이 들어야 하는 과목입니다.',
+  전선: '전선은 골라 듣는 과목이지만, 이 학기에 듣지 못하면 모듈 이수가 늦어질 수 있습니다.',
+}
+
+/** 그 학기에 과목 수나 학점 기준을 넘은 이수구분. 전필과 전선은 합치지 않고 따로 본다 */
+export function overCategories(
+  stat: SemesterStat,
+  limits: Pick<ValidatorOptions, 'bottleneckCourseCount' | 'bottleneckCredits'>,
+): SplitCategory[] {
+  return (['전필', '전선'] as const).filter((k) => {
+    const load = stat.byCategory[k]
+    return load.courseCount >= limits.bottleneckCourseCount || load.credits >= limits.bottleneckCredits
+  })
+}
+
+const loadOf = (courses: Course[]): CourseLoad => ({
+  courseCount: courses.length,
+  credits: courses.reduce((sum, c) => sum + c.credits, 0),
+})
+
 /** 학년-학기 슬롯별 과목 수/학점. 전학년 과목은 슬롯에 넣지 않고, 양학기 과목은 두 학기 모두에 집계 */
 export function computeSemesterStats(courses: Course[], maxYear = 4): SemesterStat[] {
   const out: SemesterStat[] = []
@@ -457,8 +489,11 @@ export function computeSemesterStats(courses: Course[], maxYear = 4): SemesterSt
         year: y,
         semester: s,
         label: semesterLabel(y, s),
-        courseCount: inSlot.length,
-        credits: inSlot.reduce((sum, c) => sum + c.credits, 0),
+        ...loadOf(inSlot),
+        byCategory: {
+          전필: loadOf(inSlot.filter((c) => c.category === '전필')),
+          전선: loadOf(inSlot.filter((c) => c.category === '전선')),
+        },
       })
     }
   }

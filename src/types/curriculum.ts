@@ -152,6 +152,16 @@ export interface ValidationIssue {
   rowNumber?: number
   /** 병목 경고일 때 학기 라벨 (예: '3-1') */
   semesterLabel?: string
+  /** 학과 전체 병목 경고일 때 기준을 넘은 이수구분 */
+  overCategories?: SplitCategory[]
+}
+
+/** 학생 부담을 따로 계산하는 이수구분: 전필은 모두 듣고, 전선은 골라 듣는다 */
+export type SplitCategory = '전필' | '전선'
+
+export interface CourseLoad {
+  courseCount: number
+  credits: number
 }
 
 export interface SemesterStat {
@@ -161,6 +171,8 @@ export interface SemesterStat {
   label: string
   courseCount: number
   credits: number
+  /** 이수구분별 과목 수·학점 */
+  byCategory: Record<SplitCategory, CourseLoad>
 }
 
 export interface DepartmentStats {

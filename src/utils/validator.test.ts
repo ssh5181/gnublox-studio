@@ -76,14 +76,35 @@ describe('buildCurriculum', () => {
     expect(issues[0].message).toContain('6학점')
   })
 
-  it('학기 병목(4과목 이상 또는 12학점 이상)을 경고한다', () => {
-    const rows = [1, 2, 3, 4].map((i) => row({ 학수번호: String(200 + i), 교과목명: `과목${i}`, 개설학년: '3', 개설학기: '1' }))
-    const { issues, stats } = buildCurriculum(rows)
-    const slot = stats[0].bySemester.find((s) => s.label === '3-1')!
-    expect(slot).toMatchObject({ courseCount: 4, credits: 12 })
-    const bottlenecks = issues.filter((i) => i.type === 'semester-bottleneck')
-    expect(bottlenecks).toHaveLength(2) // 학과 전체 + 모듈 내
-    expect(bottlenecks.every((i) => i.semesterLabel === '3-1')).toBe(true)
+  describe('학기 병목', () => {
+    const inSemester = (categories: string[]) =>
+      categories.map((c, i) => row({ 학수번호: String(200 + i), 교과목명: `과목${i}`, 이수구분: c, 개설학년: '3', 개설학기: '1' }))
+    const bottlenecks = (rows: RawRow[]) => buildCurriculum(rows).issues.filter((i) => i.type === 'semester-bottleneck')
+
+    it('전필이 기준 이상이면 뜻이 드러나는 문구로 한 번만 경고한다', () => {
+      const rows = inSemester(['전필', '전필', '전필', '전필'])
+      const slot = buildCurriculum(rows).stats[0].bySemester.find((s) => s.label === '3-1')!
+      expect(slot).toMatchObject({ courseCount: 4, credits: 12, byCategory: { 전필: { courseCount: 4, credits: 12 }, 전선: { courseCount: 0, credits: 0 } } })
+      const found = bottlenecks(rows)
+      expect(found).toHaveLength(1) // 모듈 과목이 모두 전필이면 모듈 경고는 겹치므로 생략
+      expect(found[0]).toMatchObject({ severity: 'warning', semesterLabel: '3-1', overCategories: ['전필'] })
+      expect(found[0].message).toMatch(/^개설 가능, 학생 부담 확인: /)
+      expect(found[0].message).toContain('전필 4과목 12학점')
+    })
+
+    it('전필과 전선을 합쳐야만 기준을 넘으면 학과 경고를 내지 않는다', () => {
+      const found = bottlenecks(inSemester(['전필', '전필', '전선', '전선']))
+      expect(found).toHaveLength(1)
+      expect(found[0].moduleCode).toBe('연구A') // 모듈을 이수하려면 넷 다 들어야 하므로 모듈 경고는 남는다
+      expect(found[0].message).toContain('전필 2, 전선 2')
+    })
+
+    it('둘 다 넘으면 한 학기 경고 하나에 함께 적는다', () => {
+      const found = bottlenecks(inSemester([...Array(4).fill('전필'), ...Array(5).fill('전선')])).filter((i) => !i.moduleCode)
+      expect(found).toHaveLength(1)
+      expect(found[0].overCategories).toEqual(['전필', '전선'])
+      expect(found[0].message).toContain('전선 5과목 15학점')
+    })
   })
 
   it('누락값·숫자 오류·모듈 정보 불일치를 감지한다', () => {
