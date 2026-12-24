@@ -3,7 +3,7 @@ import { CareerTag } from '../common/CareerTag'
 import { CAREER_COLOR } from '../common/careerColors'
 import { GNULogo } from '../common/GNULogo'
 
-/** GNUBLOX 소개·FAQ (인쇄 가이드북과 같은 문안: src/content/guidebook.ts) */
+/** GNUBLOX 소개·FAQ (인쇄 가이드와 같은 문안: src/content/guidebook.ts) */
 export function AboutView() {
   return (
     <div className="min-w-0 space-y-8">

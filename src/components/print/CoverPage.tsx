@@ -40,7 +40,7 @@ function CoverArt() {
   )
 }
 
-/** "GNUBLOX 교육과정 가이드북" → 첫 단어 다음에서 줄바꿈 */
+/** "GNUBLOX 교육과정 가이드" → 첫 단어 다음에서 줄바꿈 */
 function splitTitle(title: string) {
   const i = title.indexOf(' ')
   return i > 0 ? [title.slice(0, i), title.slice(i + 1)] : [title]

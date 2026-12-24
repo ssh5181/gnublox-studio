@@ -14,6 +14,7 @@ import sampleCsv from '../data/sample-english.csv?raw'
 import { ApiError, editorApi, type PublishLogEntry, type PublishRecord } from '../editor/editorApi'
 import { useEditor } from '../editor/editorContext'
 import { usePersistentState } from '../hooks/usePersistentState'
+import { currentTitle } from '../utils/title'
 import type { ColumnKey, ParseResult } from '../types/curriculum'
 import {
   buildBatch,
@@ -72,7 +73,9 @@ export default function StudioPage() {
   /** 사용자가 직접 켜고 끈 공개 선택 (없으면 기본값: 오류 없고 바뀐 내용이 있으면 선택) */
   const [pickOverride, setPickOverride] = useState<Record<string, boolean>>({})
   const [previewMode, setPreviewMode] = useState<PreviewMode>('cards')
-  const [settings, setSettings] = usePersistentState<StudioSettings>('gnublox.studio.settings', DEFAULT_SETTINGS)
+  const [stored, setSettings] = usePersistentState<StudioSettings>('gnublox.studio.settings', DEFAULT_SETTINGS)
+  // 이 브라우저에 예전 기본 제목이 저장되어 있어도 새 제목으로 공개한다
+  const settings = useMemo(() => ({ ...stored, title: currentTitle(stored.title) }), [stored])
   const patch = (p: Partial<StudioSettings>) => setSettings((s) => ({ ...s, ...p }))
   const [busy, setBusy] = useState(false)
   const [publishMsg, setPublishMsg] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
@@ -258,7 +261,7 @@ export default function StudioPage() {
                       모듈 카드
                     </button>
                     <button type="button" className={tab(previewMode === 'a4')} onClick={() => setPreviewMode('a4')}>
-                      A4 가이드북 (공개 후 모습)
+                      A4 가이드 (공개 후 모습)
                     </button>
                   </div>
                   {selected.length === 0 && previewMode === 'cards' ? (
