@@ -28,7 +28,7 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
           <input className={field} value={settings.academicYear} onChange={(e) => onChange({ academicYear: e.target.value })} />
         </label>
         <label className="mt-2 block text-xs font-semibold text-ui-ink-muted">
-          가이드북 제목
+          가이드 제목
           <input className={field} value={settings.title} onChange={(e) => onChange({ title: e.target.value })} />
         </label>
         <label className="mt-2 block text-xs font-semibold text-ui-ink-muted">
@@ -116,7 +116,7 @@ export function PrintSettings({ settings, onChange, colleges, hasData, onExportJ
           인쇄 창에서 대상을 "PDF로 저장", 용지 A4, 배율 100%, "배경 그래픽"을 켜세요.
         </p>
         <p className="text-xs text-ui-ink-muted">
-          내보낸 published-curriculum.json을 src/data/에 교체해 배포하면 학생용 가이드북에 반영됩니다.
+          내보낸 published-curriculum.json을 src/data/에 교체해 배포하면 학생용 가이드에 반영됩니다.
         </p>
       </section>
     </aside>

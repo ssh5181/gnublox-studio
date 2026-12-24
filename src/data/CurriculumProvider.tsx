@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { editorApi } from '../editor/editorApi'
 import type { CurriculumData } from '../types/curriculum'
 import { sortCurriculum } from '../utils/collegeOrder'
+import { currentTitle } from '../utils/title'
 import { CurriculumContext } from './curriculumContext'
 import { publishedCurriculum } from './index'
 
@@ -11,8 +12,11 @@ import { publishedCurriculum } from './index'
  */
 export function CurriculumProvider({ children }: { children: ReactNode }) {
   const [raw, setData] = useState<CurriculumData>(publishedCurriculum)
-  // 예전에 저장된 공개본도 화면에서는 단과대학·학과 공식 순서로 보인다
-  const data = useMemo(() => sortCurriculum(raw), [raw])
+  // 예전에 저장된 공개본도 화면에서는 단과대학·학과 공식 순서와 새 제목으로 보인다
+  const data = useMemo(() => {
+    const sorted = sortCurriculum(raw)
+    return { ...sorted, meta: { ...sorted.meta, title: currentTitle(sorted.meta.title) } }
+  }, [raw])
   const [ready, setReady] = useState(false)
 
   const load = useCallback(

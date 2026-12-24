@@ -21,7 +21,7 @@ export function AppHeader() {
         <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3" title="가이드 첫 화면으로">
           <GNULogo variant="emblem-c" className="h-9 w-9 shrink-0" />
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-extrabold text-ui-ink sm:text-[15px]">GNUBLOX 교육과정 가이드북</div>
+            <div className="truncate text-sm font-extrabold text-ui-ink sm:text-[15px]">GNUBLOX 교육과정 가이드</div>
             <div className="hidden text-[11px] text-ui-ink-muted sm:block">GNU Block based Learning Organization for X</div>
           </div>
         </Link>

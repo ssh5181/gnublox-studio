@@ -44,7 +44,7 @@ export const DEFAULT_OPTIONS: ValidatorOptions = {
 export const DEFAULT_META: CurriculumMeta = {
   schemaVersion: 1,
   academicYear: '2027학년도',
-  title: 'GNUBLOX 교육과정 가이드북',
+  title: 'GNUBLOX 교육과정 가이드',
   publisher: '경상국립대학교 교육혁신처',
   generatedAt: '',
 }

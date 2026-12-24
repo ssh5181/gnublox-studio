@@ -15,7 +15,7 @@ export interface StudioSettings {
 
 export const DEFAULT_SETTINGS: StudioSettings = {
   academicYear: '2027학년도',
-  title: 'GNUBLOX 교육과정 가이드북',
+  title: 'GNUBLOX 교육과정 가이드',
   publisher: '경상국립대학교 교육혁신처',
   scope: 'all',
   selectedDeptIds: [],
