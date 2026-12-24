@@ -2,7 +2,7 @@
  * 학과별 검증 결과를 엑셀로 내려받는다. 학과에 보완 요청을 보낼 때 그대로 첨부할 수 있게 만든다.
  */
 import * as XLSX from 'xlsx'
-import type { IssueSeverity, IssueType } from '../types/curriculum'
+import type { IssueSeverity, IssueType, ValidationIssue } from '../types/curriculum'
 import type { BatchDept } from './batch'
 import { describeDiff } from './deptDiff'
 
@@ -21,12 +21,16 @@ export const SEVERITY_LABEL: Record<IssueSeverity, string> = { error: '오류', 
 const ISSUE_HEADER = ['대학', '학부(과)', '파일', '행', '구분', '유형', '모듈코드', '내용', '조치']
 const SUMMARY_HEADER = ['대학', '학부(과)', '파일', '오류', '경고', '상태', '공개본 대비 변경']
 
+const SEVERITY_ORDER: Record<IssueSeverity, number> = { error: 0, warning: 1, info: 2 }
+
+/** 오류, 경고, 정보 순. 같은 구분 안에서는 행 번호 순 */
+export const sortIssues = (issues: ValidationIssue[]) =>
+  [...issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || (a.rowNumber ?? 0) - (b.rowNumber ?? 0))
+
 /** 시트 한 줄씩: 오류 먼저, 그다음 경고 */
 export function issueRows(depts: BatchDept[]): (string | number)[][] {
-  const order: Record<IssueSeverity, number> = { error: 0, warning: 1, info: 2 }
   return depts.flatMap((d) =>
-    [...d.issues]
-      .sort((a, b) => order[a.severity] - order[b.severity] || (a.rowNumber ?? 0) - (b.rowNumber ?? 0))
+    sortIssues(d.issues)
       .map((i) => [
         d.dept.college,
         d.dept.name,

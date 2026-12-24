@@ -22,8 +22,9 @@ export function DeptPreview({ departments, issues, showDiagnostics }: Props) {
       {departments.map((dept) => {
         const deptIssues = issues.filter((i) => i.department === dept.name && i.college === dept.college)
         const shortage = new Set(deptIssues.filter((i) => i.type === 'credit-shortage').map((i) => i.moduleCode))
+        // 기준을 넘은 이수구분의 과목만 강조한다 ('2-1 전필')
         const hotSlots = new Set(
-          deptIssues.filter((i) => i.type === 'semester-bottleneck' && !i.moduleCode).map((i) => i.semesterLabel),
+          deptIssues.flatMap((i) => (i.overCategories ?? []).map((k) => `${i.semesterLabel} ${k}`)),
         )
         const careers = dept.modules.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.career]: (acc[m.career] ?? 0) + 1 }), {})
         return (
@@ -67,7 +68,7 @@ export function DeptPreview({ departments, issues, showDiagnostics }: Props) {
                       </div>
                       <ul className="mt-1.5 space-y-1 text-sm">
                         {m.courses.map((c) => {
-                          const hot = showDiagnostics && typeof c.year === 'number' && c.semesters.some((s) => hotSlots.has(`${c.year}-${s}`))
+                          const hot = showDiagnostics && typeof c.year === 'number' && c.semesters.some((s) => hotSlots.has(`${c.year}-${s} ${c.category}`))
                           return (
                             <li key={c.key} className={`flex items-center gap-2 rounded px-1 ${hot ? 'diagnostic-overlay bg-amber-500/15' : ''}`}>
                               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CATEGORY_COLOR[c.category] }} title={CATEGORY_LABEL[c.category]} />
